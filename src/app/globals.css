@@ -1,0 +1,283 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* WCAG 2.2: respect the user's reduced-motion preference. */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  ::selection {
+    background: rgba(124, 92, 252, 0.35);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid #7c5cfc;
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2f2f36;
+    border-radius: 999px;
+    border: 2px solid #09090b;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3f3f46;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+  }
+
+  .panel {
+    @apply rounded-2xl border border-border bg-card shadow-card;
+  }
+
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+  }
+
+  .glow {
+    background: radial-gradient(
+      ellipse 55% 50% at 50% 0%,
+      rgba(124, 92, 252, 0.22),
+      rgba(59, 130, 246, 0.08) 45%,
+      transparent 72%
+    );
+  }
+
+  .skeleton {
+    @apply relative overflow-hidden rounded-md bg-[#1f1f24];
+  }
+  .skeleton::after {
+    content: "";
+    @apply absolute inset-0 -translate-x-full animate-shimmer;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.06),
+      transparent
+    );
+  }
+
+  .card-hover {
+    @apply transition duration-300 hover:-translate-y-0.5 hover:border-[#3f3f46] hover:shadow-[0_24px_60px_-30px_rgba(124,92,252,0.45)];
+  }
+
+  .input-base {
+    @apply w-full rounded-lg border border-border bg-[#0E0E11] px-3 py-2 text-sm text-foreground placeholder:text-[#6b6b76] transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 disabled:opacity-60;
+  }
+}
+
+/* GitHub-flavoured Markdown preview ---------------------------------------- */
+.markdown-body {
+  color: #e6edf3;
+  font-size: 15px;
+  line-height: 1.6;
+  word-wrap: break-word;
+}
+.markdown-body > *:first-child {
+  margin-top: 0 !important;
+}
+.markdown-body h1,
+.markdown-body .markdown-heading-1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4 {
+  color: #e6edf3;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 24px 0 16px;
+}
+.markdown-body h1,
+.markdown-body .markdown-heading-1 {
+  font-size: 2em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid #30363d;
+}
+.markdown-body h2 {
+  font-size: 1.5em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid #30363d;
+}
+.markdown-body h3 {
+  font-size: 1.25em;
+}
+.markdown-body p {
+  margin: 0 0 16px;
+}
+.markdown-body a {
+  color: #4493f8;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.markdown-body a:hover {
+  color: #79b8ff;
+}
+.markdown-body img {
+  max-width: 100%;
+  display: inline-block;
+  vertical-align: middle;
+}
+.markdown-body ul,
+.markdown-body ol {
+  padding-left: 2em;
+  margin: 0 0 16px;
+}
+.markdown-body ul {
+  list-style: disc;
+}
+.markdown-body ol {
+  list-style: decimal;
+}
+.markdown-body li + li {
+  margin-top: 0.25em;
+}
+.markdown-body code {
+  background: rgba(110, 118, 129, 0.4);
+  padding: 0.2em 0.4em;
+  border-radius: 6px;
+  font-size: 85%;
+}
+.markdown-body pre {
+  background: #161b22;
+  padding: 16px;
+  border-radius: 6px;
+  overflow: auto;
+  margin: 0 0 16px;
+}
+.markdown-body pre code {
+  background: transparent;
+  padding: 0;
+}
+.markdown-body blockquote {
+  border-left: 0.25em solid #30363d;
+  color: #8b949e;
+  padding: 0 1em;
+  margin: 0 0 16px;
+}
+.markdown-body table {
+  border-collapse: collapse;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 0 16px;
+  display: block;
+  overflow: auto;
+}
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid #30363d;
+  padding: 6px 13px;
+}
+.markdown-body th {
+  font-weight: 600;
+  background: #161b22;
+}
+.markdown-body hr {
+  height: 0.25em;
+  padding: 0;
+  margin: 24px 0;
+  background: #30363d;
+  border: 0;
+}
+.markdown-body details {
+  margin: 0 0 16px;
+}
+.markdown-body summary {
+  cursor: pointer;
+}
+
+/* Theme Studio scoped preview --------------------------------------------- */
+.theme-scope .markdown-body {
+  color: var(--th-text);
+  font-family: inherit;
+  font-size: 13px;
+}
+.theme-scope .markdown-body h1,
+.theme-scope .markdown-body .markdown-heading-1,
+.theme-scope .markdown-body h2,
+.theme-scope .markdown-body h3,
+.theme-scope .markdown-body h4 {
+  color: var(--th-text);
+  border-color: var(--th-border);
+  font-family: inherit;
+}
+.theme-scope .markdown-body h1,
+.theme-scope .markdown-body .markdown-heading-1 {
+  font-size: 1.45em;
+  border-bottom-width: 1px;
+}
+.theme-scope .markdown-body h2 {
+  font-size: 1.2em;
+  border-bottom-width: 1px;
+}
+.theme-scope .markdown-body a {
+  color: var(--th-link);
+}
+.theme-scope .markdown-body code {
+  background: var(--th-surface);
+  color: var(--th-accent);
+}
+.theme-scope .markdown-body pre {
+  background: var(--th-surface);
+  border: 1px solid var(--th-border);
+}
+.theme-scope .markdown-body pre code {
+  background: transparent;
+}
+.theme-scope .markdown-body blockquote {
+  border-color: var(--th-primary);
+  color: var(--th-muted);
+}
+.theme-scope .markdown-body table th,
+.theme-scope .markdown-body table td {
+  border-color: var(--th-border);
+}
+.theme-scope .markdown-body table th {
+  background: var(--th-surface);
+  color: var(--th-text);
+}
+.theme-scope .markdown-body hr {
+  background: var(--th-border);
+}
+.theme-scope .markdown-body img {
+  border-radius: 6px;
+}
+
+[data-sonner-toast] {
+  font-family: inherit;
+}

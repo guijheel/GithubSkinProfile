@@ -31,19 +31,28 @@ the GitHub REST API — with a diff review, explicit confirmation and a restorab
   quality, performance signals, accessibility, SEO and repository hygiene. Scores exist only for
   executed checks; skipped checks and coverage are always displayed. Additive fixes are committed on
   a dedicated branch and proposed as a pull request. See [`PROJECT_HEALTH.md`](./PROJECT_HEALTH.md).
+- **9 languages, offline** — English, French, Spanish, German, Italian, Portuguese, Japanese,
+  Chinese and Arabic (RTL) through i18next, with typed keys, plural rules, `Intl` date/number/currency
+  formatting, a header + settings selector, cookie/localStorage persistence and an `npm run
+  i18n:check` coverage report. No AI or translation API. See [`I18N.md`](./I18N.md).
 - **One-click publish** — creates the profile repository if needed, shows the exact diff and
   requires an explicit confirmation. Conflicts are detected via the README blob SHA.
 - **Version history** — the previous README is captured before every deployment and can be
   restored at any time.
 - **10 templates + marketplace** — publish a skin, like/install community skins, share public
   pages at `/s/<slug>`.
-- **Theme Studio** — 50 built-in themes across 17 categories, a visual + JSON theme builder with
+- **Theme Studio** — 101 built-in themes across 18 categories, including a 50-theme CSS 3D collection, a visual + JSON theme builder with
   undo/redo and autosave, side-by-side comparison, import (JSON, ZIP, URL, GitHub repo), export
   (JSON, ZIP, GitHub repository), favorites, version history and a public community gallery with
   likes, ratings and downloads. The format is documented in [`THEME_FORMAT.md`](./THEME_FORMAT.md)
   and published as JSON Schema at [`/theme.schema.json`](./public/theme.schema.json).
-- **Ten compositions** — every theme picks a real structure (hero split, poster, magazine, bento,
-  terminal, HUD, timeline, sidebar, stacked bands, floating canvas), not just a palette.
+- **Fifteen compositions** — every theme picks a real structure (hero split, poster, magazine,
+  bento, terminal, HUD, timeline, sidebar, stacked bands, floating canvas) plus five CSS 3D
+  universes: cyberpunk city, orbital system, glass depth, liquid chrome and floating island.
+- **Template compatibility checker** — every theme reports, feature by feature, what works in a
+  README and what is Pages-only. 3D scenes are never presented as README-compatible: the README
+  gets a static PNG/GIF fallback and the Pages site gets the interactive composition. The export
+  stays script-free (no WebGL, no custom JavaScript).
 - **Animation engine** — an independent CSS motion layer (presets, entrances, interactions,
   effects, animated backgrounds and a per-zone timeline) applied to any theme, fully disabled by
   `prefers-reduced-motion` and with a `none` preset for static output.
@@ -52,6 +61,9 @@ the GitHub REST API — with a diff review, explicit confirmation and a restorab
 - **Portable theme bundles** — every ZIP includes a dependency-free static demo (`site/`) with
   `.nojekyll`, ready to push to GitHub Pages. Themes are presentation-only and never own profile
   content.
+- **Shared footer** — brand, product, resources, community and legal columns, open-source strip,
+  copyright bar and a real smooth “Back to top”. A Buy Me a Coffee block sits above the columns and
+  stays hidden until `NEXT_PUBLIC_BUYMEACOFFEE_URL` is configured (no invented payment link).
 - **12 dashboard pages**, responsive layout, skeleton loaders, accessible components.
 
 ## Stack
@@ -99,7 +111,7 @@ DATABASE_URL="postgresql://postgres:postgres@localhost:5432/github_skin_studio?s
 
 GITHUB_CLIENT_ID="..."
 GITHUB_CLIENT_SECRET="..."
-GITHUB_OAUTH_SCOPES="read:user user:email public_repo"
+GITHUB_OAUTH_SCOPES="user user:email public_repo"
 
 # openssl rand -base64 32
 AUTH_SECRET="..."
@@ -115,7 +127,7 @@ ZAI_MODEL="glm-4.6"
 ### 5. Create the schema and run
 
 ```bash
-npx prisma db push
+npm run db:push
 npm run dev
 ```
 
@@ -123,7 +135,8 @@ npm run dev
 
 ```bash
 npm run typecheck
-npm test    # README renderer, diff, skin config and theme format validation
+npm test          # renderers, diff, skin config, theme format, audit, health and i18n
+npm run i18n:check # translation coverage, missing keys, interpolation drift
 npm run build
 ```
 
@@ -151,6 +164,7 @@ src/lib/skin/                 Zod schema, templates, widget/tech catalogs, READM
 src/lib/themes/               Theme contract, migrations, built-ins, conversion, site export, IO
 src/lib/audit/                Profile audit: scoring, findings, skills, projects, README styles
 src/lib/health/               Repository scan: fetch bounds, rules, OSV, scoring, safe fixes
+src/i18n/                     Locale config, catalogs, server/client i18n, Intl formatters, coverage
 src/app/dashboard/themes/     Theme Library, Theme Builder, import flow
 src/app/theme/[slug]/         Public community theme page
 src/server/actions/           Skin CRUD, marketplace, deployment, account actions
@@ -205,12 +219,25 @@ already GitHub Pages-ready through the `site/` folder included in every ZIP expo
 
 ## Deployment
 
-Deploy to Vercel or any Node host:
+Vercel-specific instructions, environment matrix, custom-domain DNS, OAuth
+callbacks and the production checklist are in [`DEPLOYMENT.md`](./DEPLOYMENT.md).
 
-1. Set all environment variables in the hosting dashboard.
-2. Run `npx prisma migrate deploy` (or `db push`) against the production database.
-3. Set the OAuth callback URL to `https://your-domain.com/api/auth/github/callback`.
-4. Make sure `APP_URL` matches the public URL.
+Short version:
+
+1. Commit and push `main`; Vercel only deploys pushed commits.
+2. Set all environment variables in the hosting dashboard, starting with
+   `APP_URL=https://your-domain.com`.
+3. Run `npm run db:push` against the production database (there are no
+   migration files yet).
+4. Set the GitHub OAuth callback URL to
+   `https://your-domain.com/api/auth/github/callback` and keep `APP_URL` equal to
+   the canonical host.
+5. Run `npm run deploy:check` before deploying; it validates the URL, database,
+   secrets and OAuth scopes without printing any secret.
+
+`APP_URL` is used by `metadataBase`, canonical URLs and the sitemap. Since
+`sitemap.xml` and `robots.txt` are prerendered at build time, redeploy after
+changing it.
 
 If your provider requires a connection pooler (PgBouncer, Prisma
 Postgres local dev), append `?pgbouncer=true` to `DATABASE_URL` so Prisma disables prepared

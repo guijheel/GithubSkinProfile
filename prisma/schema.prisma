@@ -1,0 +1,267 @@
+// Prisma schema for GitHub Skin Studio.
+// Provider is PostgreSQL (works with any managed Postgres: Neon, RDS, Railway…).
+// Profile audit tables were added for the audit module: rerun `npm run db:push`.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// Prisma 7: the connection URL lives in prisma.config.ts for the CLI and in
+// the PrismaPg adapter for the runtime client.
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String   @id @default(cuid())
+  githubId     Int      @unique
+  username     String   @unique
+  email        String?
+  name         String?
+  avatar       String?
+  bio          String?
+  location     String?
+  blog         String?
+  company      String?
+  twitter      String?
+  followers    Int      @default(0)
+  following    Int      @default(0)
+  publicRepos  Int      @default(0)
+  autoSync     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  lastSyncedAt DateTime?
+
+  connection    GitHubConnection?
+  skins         Skin[]
+  sessions      Session[]
+  deployments   Deployment[]
+  likes         SkinLike[]
+  versions      SkinVersion[]
+  themes        Theme[]
+  themeVersions ThemeVersion[]
+  themeLikes    ThemeLike[]
+  themeRatings  ThemeRating[]
+  audits        ProfileAudit[]
+  snapshots     ProfileSnapshot[]
+  repoAudits    RepoAudit[]
+}
+
+model GitHubConnection {
+  id                   String   @id @default(cuid())
+  userId               String   @unique
+  encryptedAccessToken String
+  scopes               String
+  githubLogin          String
+  connectedAt          DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Skin {
+  id            String   @id @default(cuid())
+  userId        String
+  name          String
+  description   String?
+  templateId    String?
+  colors        Json
+  configuration Json
+  readme        String   @default("")
+  isActive      Boolean  @default(false)
+  isPublic      Boolean  @default(false)
+  slug          String   @unique @default(cuid())
+  installs      Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  versions    SkinVersion[]
+  deployments Deployment[]
+  likes       SkinLike[]
+
+  @@index([userId])
+  @@index([isPublic])
+}
+
+model SkinVersion {
+  id        String   @id @default(cuid())
+  skinId    String
+  userId    String
+  content   String
+  config    Json?
+  version   Int
+  message   String?
+  createdAt DateTime @default(now())
+
+  skin Skin @relation(fields: [skinId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([skinId, version])
+  @@index([skinId])
+}
+
+model Deployment {
+  id         String   @id @default(cuid())
+  skinId     String?
+  userId     String
+  repository String
+  commitSha  String?
+  status     String   @default("pending")
+  error      String?
+  createdAt  DateTime @default(now())
+  deployedAt DateTime?
+
+  skin Skin? @relation(fields: [skinId], references: [id], onDelete: SetNull)
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Theme {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  description String?
+  category    String   @default("custom")
+  tags        String[] @default([])
+  slug        String   @unique @default(cuid())
+  document    Json
+  colors      Json
+  version     String   @default("1.0.0")
+  isPublic    Boolean  @default(false)
+  isDefault   Boolean  @default(false)
+  isFavorite  Boolean  @default(false)
+  installs    Int      @default(0)
+  downloads   Int      @default(0)
+  source      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  versions ThemeVersion[]
+  likes    ThemeLike[]
+  ratings  ThemeRating[]
+
+  @@index([userId])
+  @@index([isPublic])
+}
+
+model ThemeVersion {
+  id        String   @id @default(cuid())
+  themeId   String
+  userId    String
+  snapshot  Json
+  version   String
+  message   String?
+  createdAt DateTime @default(now())
+
+  theme Theme @relation(fields: [themeId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([themeId])
+}
+
+model ThemeLike {
+  id        String   @id @default(cuid())
+  themeId   String
+  userId    String
+  createdAt DateTime @default(now())
+
+  theme Theme @relation(fields: [themeId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([themeId, userId])
+  @@index([themeId])
+}
+
+model ThemeRating {
+  id        String   @id @default(cuid())
+  themeId   String
+  userId    String
+  value     Int      @default(5)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  theme Theme @relation(fields: [themeId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([themeId, userId])
+  @@index([themeId])
+}
+
+model SkinLike {
+  id        String   @id @default(cuid())
+  skinId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  skin Skin @relation(fields: [skinId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([skinId, userId])
+  @@index([skinId])
+}
+
+/// A profile audit run. `input` keeps the GitHub data so a README can be
+/// regenerated later without another round of API calls.
+model ProfileAudit {
+  id        String   @id @default(cuid())
+  userId    String
+  score     Int
+  report    Json
+  input     Json
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+/// A Project Health scan of one repository at one commit. The report is kept
+/// so two audits can be compared without rescanning.
+model RepoAudit {
+  id          String   @id @default(cuid())
+  userId      String
+  owner       String
+  name        String
+  commitSha   String
+  mode        String
+  overall     Int?
+  coverage    Int
+  findings    Int
+  report      Json
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, owner, name, createdAt])
+}
+
+/// Original values captured before writing anything to GitHub. Restoring a
+/// snapshot is the only way to undo an applied change.
+model ProfileSnapshot {
+  id         String    @id @default(cuid())
+  userId     String
+  kind       String
+  payload    Json
+  createdAt  DateTime  @default(now())
+  restoredAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}

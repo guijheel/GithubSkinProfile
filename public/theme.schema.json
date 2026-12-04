@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:github-skin-studio:theme:1.1.0",
+  "title": "GitHub Skin Studio theme",
+  "description": "Universal, versioned theme document. Presentation only: applying a theme never contains or replaces profile content.",
+  "type": "object",
+  "required": ["name"],
+  "additionalProperties": true,
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+\\.[0-9]+$",
+      "default": "1.1.0",
+      "description": "Theme format version. 1.x documents are compatible; 1.0.0 documents are upgraded with default layout and animations; missing values are treated as the current version."
+    },
+    "id": { "type": "string", "maxLength": 80 },
+    "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "description": { "type": "string", "maxLength": 400 },
+    "author": { "type": "string", "maxLength": 80 },
+    "authorUrl": { "type": "string", "maxLength": 200 },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "default": "1.0.0"
+    },
+    "category": {
+      "enum": [
+        "dark",
+        "light",
+        "minimalist",
+        "cyberpunk",
+        "neon",
+        "retro",
+        "gaming",
+        "anime",
+        "nature",
+        "ocean",
+        "space",
+        "glassmorphism",
+        "gradient",
+        "terminal",
+        "professional",
+        "creative",
+        "monochrome",
+        "custom"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "maxItems": 8,
+      "items": { "type": "string", "minLength": 1, "maxLength": 24 }
+    },
+    "license": {
+      "enum": ["MIT", "Apache-2.0", "CC0-1.0", "CC-BY-4.0", "Proprietary"],
+      "default": "MIT"
+    },
+    "colors": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "background": { "$ref": "#/$defs/color" },
+        "surface": { "$ref": "#/$defs/color" },
+        "card": { "$ref": "#/$defs/color" },
+        "primary": { "$ref": "#/$defs/color" },
+        "secondary": { "$ref": "#/$defs/color" },
+        "accent": { "$ref": "#/$defs/color" },
+        "text": { "$ref": "#/$defs/color" },
+        "muted": { "$ref": "#/$defs/color" },
+        "border": { "$ref": "#/$defs/color" },
+        "link": { "$ref": "#/$defs/color" },
+        "button": { "$ref": "#/$defs/color" },
+        "buttonText": { "$ref": "#/$defs/color" },
+        "badge": { "$ref": "#/$defs/color" },
+        "gradientFrom": { "$ref": "#/$defs/color" },
+        "gradientTo": { "$ref": "#/$defs/color" }
+      }
+    },
+    "typography": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fontFamily": { "type": "string", "maxLength": 60 },
+        "headingWeight": { "type": "integer", "minimum": 300, "maximum": 900 },
+        "bodyWeight": { "type": "integer", "minimum": 300, "maximum": 700 },
+        "headingSize": { "type": "integer", "minimum": 20, "maximum": 64 },
+        "bodySize": { "type": "integer", "minimum": 12, "maximum": 20 },
+        "letterSpacing": { "type": "number", "minimum": -1, "maximum": 4 },
+        "lineHeight": { "type": "number", "minimum": 1.2, "maximum": 2 }
+      }
+    },
+    "components": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "borderRadius": {
+          "oneOf": [
+            { "type": "integer", "minimum": 0, "maximum": 32 },
+            { "type": "string", "pattern": "^[0-9]{1,2}px$" }
+          ]
+        },
+        "shadows": { "type": "boolean" },
+        "gradients": { "type": "boolean" },
+        "borders": { "type": "boolean" },
+        "borderWidth": { "type": "integer", "minimum": 0, "maximum": 4 },
+        "spacing": { "type": "integer", "minimum": 8, "maximum": 40 },
+        "divider": { "enum": ["none", "line", "dots", "gradient"] },
+        "icons": { "enum": ["outline", "filled", "minimal"] },
+        "badges": { "enum": ["flat", "flat-square", "plastic", "social"] },
+        "buttons": { "enum": ["solid", "outline", "ghost"] },
+        "cards": { "enum": ["elevated", "flat", "glass"] }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Structural composition of the generated GitHub Pages site. GitHub README files fall back to Markdown.",
+      "properties": {
+        "composition": {
+          "enum": [
+            "hero-split",
+            "poster",
+            "magazine",
+            "bento",
+            "terminal",
+            "hud",
+            "timeline",
+            "sidebar",
+            "stack",
+            "canvas",
+            "cyber-city",
+            "orbit",
+            "glass-depth",
+            "chrome",
+            "island"
+          ]
+        },
+        "align": { "enum": ["left", "center"] },
+        "density": { "enum": ["compact", "comfortable", "airy"] },
+        "maxWidth": { "type": "integer", "minimum": 640, "maximum": 1180 }
+      }
+    },
+    "animations": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "CSS-only motion layer, independent from colors and composition. Every rule is disabled under prefers-reduced-motion. Never contains script.",
+      "properties": {
+        "preset": { "enum": ["none", "subtle", "smooth", "dynamic", "cinematic", "extreme"] },
+        "entrance": {
+          "enum": [
+            "auto",
+            "none",
+            "fade-in",
+            "fade-up",
+            "fade-down",
+            "slide-left",
+            "slide-right",
+            "zoom-in",
+            "blur-reveal",
+            "stagger-reveal"
+          ]
+        },
+        "interactions": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "enum": [
+              "hover-glow",
+              "hover-lift",
+              "magnetic-buttons",
+              "scale-on-hover",
+              "border-animation",
+              "gradient-shift",
+              "floating-elements"
+            ]
+          }
+        },
+        "effects": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "enum": [
+              "glitch",
+              "scanlines",
+              "particles",
+              "starfield",
+              "aurora",
+              "neon-glow",
+              "shimmer",
+              "noise",
+              "parallax",
+              "wave",
+              "typing",
+              "count-up",
+              "tilt-3d",
+              "cursor-trail"
+            ]
+          }
+        },
+        "background": {
+          "enum": [
+            "none",
+            "animated-gradient",
+            "moving-grid",
+            "floating-orbs",
+            "starfield",
+            "aurora",
+            "matrix-rain",
+            "particles-network",
+            "liquid"
+          ]
+        },
+        "durationMs": { "type": "integer", "minimum": 100, "maximum": 4000 },
+        "delayMs": { "type": "integer", "minimum": 0, "maximum": 2000 },
+        "intensity": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "speed": { "type": "number", "minimum": 0.2, "maximum": 3 },
+        "easing": { "enum": ["ease", "ease-out", "ease-in-out", "linear", "spring"] },
+        "repeat": { "enum": ["once", "infinite"] },
+        "trigger": { "enum": ["load", "hover", "scroll"] },
+        "timeline": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["target", "animation"],
+            "properties": {
+              "target": { "enum": ["hero", "profile", "stats", "cards", "footer"] },
+              "animation": {
+                "enum": [
+                  "none",
+                  "fade-in",
+                  "fade-up",
+                  "fade-down",
+                  "slide-left",
+                  "slide-right",
+                  "zoom-in",
+                  "blur-reveal",
+                  "stagger-reveal"
+                ]
+              },
+              "startMs": { "type": "integer", "minimum": 0, "maximum": 4000 },
+              "durationMs": { "type": "integer", "minimum": 100, "maximum": 4000 }
+            }
+          }
+        }
+      }
+    },
+    "banner": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "variant": { "enum": ["gradient", "waving", "typing", "image", "minimal"] },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "height": { "type": "integer", "minimum": 100, "maximum": 300 }
+      }
+    },
+    "widgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stats": { "type": "boolean" },
+        "languages": { "type": "boolean" },
+        "streak": { "type": "boolean" },
+        "trophies": { "type": "boolean" },
+        "activity": { "type": "boolean" },
+        "visitors": { "type": "boolean" },
+        "showIcons": { "type": "boolean" },
+        "layout": { "enum": ["compact", "normal"] }
+      }
+    },
+    "advanced": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cssVariables": {
+          "type": "object",
+          "maxProperties": 20,
+          "propertyNames": { "pattern": "^--[a-z0-9-]{1,40}$" },
+          "additionalProperties": { "type": "string", "maxLength": 120 }
+        },
+        "markdownStyle": { "enum": ["modern", "classic", "brutalist", "soft"] },
+        "sectionStyle": { "enum": ["plain", "boxed", "underlined"] }
+      }
+    },
+    "preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "thumbnail": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "string", "pattern": "^(https://|data:image/(png|jpeg|webp|gif);base64,)" }
+          ]
+        },
+        "banner": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "string", "pattern": "^(https://|data:image/(png|jpeg|webp|gif);base64,)" }
+          ]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "color": {
+      "type": "string",
+      "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+    }
+  }
+}
