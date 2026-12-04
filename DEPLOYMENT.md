@@ -15,7 +15,7 @@ name.
 | Install | `npm ci` (runs `postinstall: prisma generate`) |
 | Build | `npm run build` → `prisma generate && next build` |
 | Output | `.next` (Next.js default; no custom output directory) |
-| Vercel config | none (`vercel.json` is not needed and was not added) |
+| Vercel config | `vercel.json` pins the framework preset to `nextjs` |
 | Repository | `github.com/guijheel/GithubSkinProfile`, branch `main` |
 | Database | PostgreSQL through Prisma 7 (`PrismaPg` adapter); no `prisma/migrations` directory yet |
 | Auth | GitHub OAuth (PKCE + state), session cookie, Node runtime |
@@ -57,7 +57,7 @@ Import the GitHub repository at <https://vercel.com/new>, then set:
 
 | Field | Value |
 | --- | --- |
-| Framework preset | **Next.js** (auto-detected) |
+| Framework preset | **Next.js** (pinned by `vercel.json`; must never stay on *Other*) |
 | Root directory | `.` |
 | Install command | `npm ci` |
 | Build command | `npm run build` |
@@ -71,8 +71,12 @@ Deployment behaviour (Vercel defaults):
 - every pull request → preview deployment;
 - every other branch → preview deployment.
 
-No `vercel.json`, redirect or rewrite is needed. Do **not** add framework
-overrides: the repository is a standard Next.js app.
+The repository contains a minimal `vercel.json` whose only job is
+`"framework": "nextjs"`. It overrides the project's Framework Preset, which is
+what keeps a deployment from silently becoming a static site: with the *Other*
+preset Vercel never runs `next build` and serves `public/` or `.` as-is, so every
+App Router route (`/`, `/dashboard`, `/robots.txt`, API routes) returns
+`404 NOT_FOUND` while `public/` files keep working.
 
 ## 4. Environment variables
 

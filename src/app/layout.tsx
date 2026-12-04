@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { Toaster } from "sonner";
 import { SiteFooter } from "@/components/site-footer";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -100,6 +101,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </a>
         {children}
         <SiteFooter />
+        <Analytics />
         <Toaster
           theme="dark"
           position="bottom-right"
