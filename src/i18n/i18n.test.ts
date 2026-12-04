@@ -65,10 +65,13 @@ describe("translation catalogs", () => {
       "nav.themeStudio",
       "nav.marketplace",
       "nav.documentation",
+      "nav.docs",
+      "landing.features.items.themeStudio.title",
       "dashboard.readme",
       "dashboard.widgets",
       "dashboard.marketplace",
       // Common loanwords in German and Romance interfaces.
+      "nav.dashboard",
       "nav.deployments",
       "dashboard.deployments",
       "settings.deployments",

@@ -46,7 +46,17 @@
     "settings": "设置",
     "projectHealth": "项目健康度",
     "documentation": "文档",
-    "signOut": "退出登录"
+    "signOut": "退出登录",
+    "features": "功能",
+    "howItWorks": "使用方式",
+    "security": "安全",
+    "docs": "文档",
+    "continueWithGithub": "使用 GitHub 继续",
+    "dashboard": "控制台",
+    "openDashboard": "打开控制台",
+    "toggleMenu": "打开菜单",
+    "mainNav": "主导航",
+    "mobileNav": "移动导航"
   },
   "topbar": {
     "workspace": "工作区",
@@ -215,5 +225,143 @@
     "description": "帮助我们让这个项目保持免费、开源并持续改进。",
     "cta": "Buy Me a Coffee",
     "sponsor": "在 GitHub Sponsors 上支持此项目"
+  },
+  "landing": {
+    "hero": {
+      "badge": "开源 · MIT 许可 · 通过 GitHub API 发布",
+      "titleLine1": "你的 GitHub。",
+      "titleLine2": "你的身份。",
+      "description": "设计你的 GitHub 主页，定制每一个细节，一键发布全新身份。",
+      "primaryCta": "免费开始",
+      "secondaryCta": "浏览模板",
+      "note": "核心编辑器永久免费 · 无需信用卡 · 随时可撤销授权"
+    },
+    "stats": {
+      "themes": "内置主题",
+      "widgets": "README 组件",
+      "click": "一键发布",
+      "yaml": "行 YAML"
+    },
+    "howItWorks": {
+      "eyebrow": "使用方式",
+      "title": "几分钟内从空白主页到成品身份",
+      "description": "无需 YAML，无需四处找徽章，无需复制失效链接。三步完成，全程可撤销。",
+      "steps": {
+        "connect": {
+          "title": "连接 GitHub",
+          "description": "通过 OAuth 登录。我们只申请 read:user 和 public_repo —— 绝不索取密码，也绝不写入私有仓库。"
+        },
+        "design": {
+          "title": "设计你的皮肤",
+          "description": "从模板或空白画布开始。调整配色、添加组件，并在 README 编辑器中讲述你的故事。"
+        },
+        "publish": {
+          "title": "一键发布",
+          "description": "核对精确 diff 并确认后，主页 README 即提交到 GitHub。随时恢复旧版本。"
+        }
+      }
+    },
+    "templates": {
+      "eyebrow": "模板库",
+      "title": "从契合你的风格开始",
+      "description": "十个精心调校的起点。每个颜色、区块和组件都可继续编辑。",
+      "browseAll": "查看全部模板",
+      "use": "使用此模板"
+    },
+    "features": {
+      "eyebrow": "应有尽有",
+      "title": "这是一个工作室，不是 Markdown 片段生成器",
+      "description": "每个组件都接入真实服务，每次改动都可预览，发布通过 GitHub REST API 完成。",
+      "items": {
+        "editor": {
+          "title": "可视化皮肤编辑器",
+          "description": "颜色、横幅、字体与布局集中在一个面板 —— 并配有随输入实时更新的 GitHub 精确预览。"
+        },
+        "widgets": {
+          "title": "真正能渲染的组件",
+          "description": "统计、常用语言、连续贡献、奖杯、活动图、社交徽章与访客计数，全部可主题化。"
+        },
+        "preview": {
+          "title": "GitHub 实时预览",
+          "description": "在发布之前，以桌面和移动端的访客视角查看你的主页。"
+        },
+        "publishing": {
+          "title": "一键发布",
+          "description": "必要时为你创建主页仓库，备份现有 README，并通过 GitHub API 提交新版本。"
+        },
+        "themeStudio": {
+          "title": "主题工作室",
+          "description": "完整主题体系：{{themes}} 个内置主题覆盖 {{compositions}} 种构图，包含 50 个主题的 3D 系列、独立动画引擎、主题混合器、可视化 + JSON 构建器、撤销/重做、自动保存、导入/导出与社区发布。"
+        },
+        "ai": {
+          "title": "AI 主页生成",
+          "description": "描述你的角色与技能，即可获得结构清晰、专业可用的 README 草稿，发布前可自由修改。"
+        },
+        "history": {
+          "title": "版本历史",
+          "description": "每次发布都会快照上一版 README。随时恢复任意版本 —— 不会丢失任何内容。"
+        }
+      }
+    },
+    "security": {
+      "eyebrow": "安全与隐私",
+      "title": "以正确方式处理 OAuth 令牌",
+      "description": "编辑器运行在浏览器中，令牌永不离开服务器。",
+      "serverOnly": "仅服务器",
+      "points": {
+        "encryption": "访问令牌经 AES-256-GCM 加密，保存在服务器的 PostgreSQL 中。",
+        "pkce": "带 PKCE 与 state 校验的 OAuth 授权码流程。",
+        "scopes": "最小权限：read:user、user:email、public_repo。不涉及私有仓库。",
+        "confirmation": "任何写入 GitHub 的操作前都会明确确认并审阅 diff。"
+      },
+      "note": "令牌绝不会出现在 API 响应或客户端打包文件中。"
+    },
+    "highlights": {
+      "preview": {
+        "title": "即时预览",
+        "text": "状态驱动渲染，编辑时无需往返服务器。"
+      },
+      "api": {
+        "title": "真实 API 调用",
+        "text": "兼容 Octokit 的 REST 调用，带冲突检测与备份。"
+      },
+      "community": {
+        "title": "社区皮肤",
+        "text": "把皮肤发布到市场，分享链接，或安装他人的皮肤。"
+      }
+    },
+    "faq": {
+      "eyebrow": "常见问题",
+      "title": "连接之前，先把话说清楚",
+      "description": "还有其他疑问？阅读文档或在 GitHub 上开一个 issue。",
+      "items": {
+        "interface": {
+          "question": "这会改变 GitHub 界面吗？",
+          "answer": "不会 —— 也没有工具能做到。GitHub 不允许在主页使用自定义 CSS。GitSkin 定制的是 GitHub 允许你掌控的部分：主页 README 及其图片、徽章、统计卡片、横幅与布局。结果是既像完全定制，又保持与 GitHub 兼容的主页。"
+        },
+        "permissions": {
+          "question": "GitHub 应用申请哪些权限？",
+          "answer": "read:user 用于读取公开主页，user:email（可选）用于展示邮箱，public_repo 用于创建 <username>/<username> 仓库并提交其 README。我们从不申请私有仓库权限，也从不索取密码。"
+        },
+        "readme": {
+          "question": "现有 README 会被覆盖吗？",
+          "answer": "绝不会悄悄覆盖。发布前你会看到完整 diff 和确认弹窗。写入之前，我们会把当前 README 快照到版本历史，随时可以恢复。"
+        },
+        "tokens": {
+          "question": "访问令牌保存在哪里？",
+          "answer": "访问令牌使用仅服务器持有的密钥以 AES-256-GCM 加密，存放于 PostgreSQL，绝不发送到浏览器。浏览器只会收到不透明的 httpOnly 会话 Cookie。"
+        },
+        "openSource": {
+          "question": "项目是开源的吗？",
+          "answer": "是。GitSkin 以 MIT 许可发布。你可以用自己的 GitHub OAuth 应用和任意 PostgreSQL 数据库自行部署。"
+        }
+      }
+    },
+    "cta": {
+      "title": "主页是他们最先读到的东西。",
+      "description": "让它值得一读。创建一个皮肤，实时预览，并在五分钟内发布到 GitHub。",
+      "primary": "免费开始",
+      "secondary": "阅读文档"
+    }
   }
 }

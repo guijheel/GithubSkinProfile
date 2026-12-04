@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { Toaster } from "sonner";
 import { SiteFooter } from "@/components/site-footer";
 import { JsonLd } from "@/components/seo/json-ld";
+import { I18nProvider } from "@/i18n/provider";
 import { getServerI18n } from "@/i18n/server";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, buildSiteGraph, getSiteUrl } from "@/lib/seo";
 import { getSiteLinks } from "@/lib/site-links";
@@ -99,8 +100,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           {t("a11y.skipToContent")}
         </a>
-        {children}
-        <SiteFooter />
+        <I18nProvider initialLocale={locale}>
+          {children}
+          <SiteFooter />
+        </I18nProvider>
         <Analytics />
         <Toaster
           theme="dark"

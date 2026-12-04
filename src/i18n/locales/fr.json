@@ -47,7 +47,17 @@
     "settings": "Paramètres",
     "projectHealth": "Santé du projet",
     "documentation": "Documentation",
-    "signOut": "Se déconnecter"
+    "signOut": "Se déconnecter",
+    "features": "Fonctionnalités",
+    "howItWorks": "Comment ça marche",
+    "security": "Sécurité",
+    "docs": "Docs",
+    "continueWithGithub": "Continuer avec GitHub",
+    "dashboard": "Tableau de bord",
+    "openDashboard": "Ouvrir le tableau de bord",
+    "toggleMenu": "Ouvrir le menu",
+    "mainNav": "Navigation principale",
+    "mobileNav": "Navigation mobile"
   },
   "topbar": {
     "workspace": "Espace de travail",
@@ -216,5 +226,143 @@
     "description": "Aidez-nous à garder ce projet gratuit, open source et en constante amélioration.",
     "cta": "Buy Me a Coffee",
     "sponsor": "Soutenir ce projet sur GitHub Sponsors"
+  },
+  "landing": {
+    "hero": {
+      "badge": "Open source · licence MIT · Publication via l'API GitHub",
+      "titleLine1": "Votre GitHub.",
+      "titleLine2": "Votre identité.",
+      "description": "Concevez votre profil GitHub, personnalisez chaque détail et publiez votre nouvelle identité en un clic.",
+      "primaryCta": "Commencer gratuitement",
+      "secondaryCta": "Explorer les modèles",
+      "note": "Éditeur principal gratuit à vie · Sans carte bancaire · Révocable à tout moment"
+    },
+    "stats": {
+      "themes": "thèmes intégrés",
+      "widgets": "widgets README",
+      "click": "clic pour publier",
+      "yaml": "lignes de YAML"
+    },
+    "howItWorks": {
+      "eyebrow": "Comment ça marche",
+      "title": "D'un profil vide à une identité publiée en quelques minutes",
+      "description": "Pas de YAML, pas de chasse aux badges, pas d'URL cassées à copier-coller. Trois étapes, entièrement réversibles.",
+      "steps": {
+        "connect": {
+          "title": "Connecter GitHub",
+          "description": "Connectez-vous via OAuth. Nous demandons read:user et public_repo — jamais votre mot de passe, jamais l'accès en écriture à vos dépôts privés."
+        },
+        "design": {
+          "title": "Dessiner votre skin",
+          "description": "Partez d'un modèle ou d'une page blanche. Ajustez la palette, ajoutez des widgets et racontez votre parcours dans l'éditeur de README."
+        },
+        "publish": {
+          "title": "Publier en un clic",
+          "description": "Vérifiez le diff exact, confirmez, et votre README de profil est commité sur GitHub. Restaurez une version antérieure à tout moment."
+        }
+      }
+    },
+    "templates": {
+      "eyebrow": "Galerie de modèles",
+      "title": "Partez d'un style qui vous ressemble",
+      "description": "Dix points de départ soignés. Chaque couleur, section et widget reste modifiable.",
+      "browseAll": "Voir tous les modèles",
+      "use": "Utiliser ce modèle"
+    },
+    "features": {
+      "eyebrow": "Tout est inclus",
+      "title": "Un studio, pas un générateur de snippets Markdown",
+      "description": "Chaque widget est relié à un vrai service, chaque modification est prévisualisable, et la publication passe par l'API REST GitHub.",
+      "items": {
+        "editor": {
+          "title": "Éditeur visuel de skin",
+          "description": "Couleurs, bannières, typographie et mise en page dans un seul panneau — avec un aperçu fidèle à GitHub qui se met à jour pendant la frappe."
+        },
+        "widgets": {
+          "title": "Des widgets réellement rendus",
+          "description": "Statistiques, langages principaux, séries, trophées, graphiques d'activité, badges sociaux et compteur de visites, tous thémables."
+        },
+        "preview": {
+          "title": "Aperçu GitHub en direct",
+          "description": "Voyez votre profil comme vos visiteurs, sur ordinateur et mobile, avant toute publication."
+        },
+        "publishing": {
+          "title": "Publication en un clic",
+          "description": "Nous créons votre dépôt de profil si besoin, sauvegardons le README existant et commitons le nouveau via l'API GitHub."
+        },
+        "themeStudio": {
+          "title": "Theme Studio",
+          "description": "Un système de thèmes complet : {{themes}} thèmes intégrés répartis sur {{compositions}} compositions, dont une collection 3D de 50 thèmes, un moteur d'animation indépendant, un mixeur de thèmes, un builder visuel + JSON, annuler/rétablir, sauvegarde automatique, import/export et publication communautaire."
+        },
+        "ai": {
+          "title": "Générateur de profil IA",
+          "description": "Décrivez votre rôle et vos compétences ; recevez un brouillon de README structuré et professionnel à retravailler avant publication."
+        },
+        "history": {
+          "title": "Historique des versions",
+          "description": "Chaque déploiement archive le README précédent. Restaurez n'importe quelle version à tout moment — rien n'est perdu."
+        }
+      }
+    },
+    "security": {
+      "eyebrow": "Sécurité et confidentialité",
+      "title": "Conçu pour traiter les jetons OAuth correctement",
+      "description": "L'éditeur s'exécute dans votre navigateur ; les jetons ne quittent jamais le serveur.",
+      "serverOnly": "côté serveur",
+      "points": {
+        "encryption": "Jetons d'accès chiffrés en AES-256-GCM, stockés côté serveur dans PostgreSQL.",
+        "pkce": "Flux OAuth Authorization Code avec PKCE et vérification du state.",
+        "scopes": "Scopes minimaux : read:user, user:email, public_repo. Aucun dépôt privé.",
+        "confirmation": "Confirmation explicite et relecture du diff avant toute écriture sur GitHub."
+      },
+      "note": "Les jetons ne figurent jamais dans les réponses API ni dans les bundles client."
+    },
+    "highlights": {
+      "preview": {
+        "title": "Aperçu instantané",
+        "text": "Rendu piloté par l'état, aucun aller-retour serveur pendant l'édition."
+      },
+      "api": {
+        "title": "Vrais appels API",
+        "text": "Appels REST compatibles Octokit, détection de conflits et sauvegardes."
+      },
+      "community": {
+        "title": "Skins communautaires",
+        "text": "Publiez votre skin sur la marketplace, partagez un lien ou installez celui d'un autre."
+      }
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Des réponses claires avant de connecter",
+      "description": "Autre question ? Lisez la documentation ou ouvrez une issue sur GitHub.",
+      "items": {
+        "interface": {
+          "question": "Cela change-t-il l'interface de GitHub ?",
+          "answer": "Non — et aucun outil ne le peut. GitHub n'autorise pas de CSS personnalisé sur les profils. GitSkin personnalise ce que GitHub vous laisse contrôler : le README de profil, ses images, badges, cartes de statistiques, bannières et mise en page. Le résultat est un profil qui semble entièrement personnalisé tout en restant compatible avec GitHub."
+        },
+        "permissions": {
+          "question": "Quelles permissions l'application GitHub demande-t-elle ?",
+          "answer": "read:user pour lire votre profil public, user:email (facultatif) pour afficher votre e-mail, et public_repo pour créer le dépôt <username>/<username> et y commiter son README. Nous ne demandons jamais l'accès aux dépôts privés ni votre mot de passe."
+        },
+        "readme": {
+          "question": "Mon README existant sera-t-il écrasé ?",
+          "answer": "Jamais en silence. Avant publication, vous voyez le diff complet et une boîte de confirmation. Avant d'écrire, nous archivons le README courant dans votre historique afin que vous puissiez le restaurer à tout moment."
+        },
+        "tokens": {
+          "question": "Où sont stockés mes jetons d'accès ?",
+          "answer": "Les jetons sont chiffrés en AES-256-GCM avec une clé réservée au serveur, stockés dans PostgreSQL et jamais envoyés au navigateur. Le navigateur ne reçoit qu'un cookie de session opaque et httpOnly."
+        },
+        "openSource": {
+          "question": "Le projet est-il open source ?",
+          "answer": "Oui. GitSkin est publié sous licence MIT. Vous pouvez l'auto-héberger avec votre propre application OAuth GitHub et n'importe quelle base PostgreSQL."
+        }
+      }
+    },
+    "cta": {
+      "title": "Votre profil est la première chose qu'ils lisent.",
+      "description": "Faites en sorte qu'il compte. Créez un skin, prévisualisez-le en direct et publiez-le sur GitHub en moins de cinq minutes.",
+      "primary": "Commencer gratuitement",
+      "secondary": "Lire la documentation"
+    }
   }
 }

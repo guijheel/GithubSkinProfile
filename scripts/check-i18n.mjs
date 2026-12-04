@@ -163,7 +163,7 @@ function scanSource(directory) {
       scanSource(fullPath);
     } else if (/\.(ts|tsx|js|jsx|mjs)$/.test(entry.name)) {
       const content = fs.readFileSync(fullPath, "utf8");
-      for (const match of content.matchAll(/["'`]((?:common|nav|topbar|a11y|dashboard|settings|auth|errors|notFound|footer|support|meta)\.[\w.]+)["'`]/g)) {
+      for (const match of content.matchAll(/["'`]((?:common|nav|topbar|a11y|dashboard|settings|auth|errors|notFound|footer|support|landing|meta)\.[\w.]+)["'`]/g)) {
         usedKeys.add(baseKey(match[1]));
       }
     }

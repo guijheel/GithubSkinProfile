@@ -10,7 +10,6 @@ import { assertServerConfig } from "@/lib/env";
 import { getCurrentUser } from "@/lib/session";
 import { getServerI18n } from "@/i18n/server";
 import { createFormatters } from "@/i18n/format";
-import { I18nProvider } from "@/i18n/provider";
 import { safeNextPath } from "@/lib/redirects";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -60,9 +59,7 @@ export default async function LoginPage({
             <Logo variant="horizontal" priority />
           </Link>
           <div className="flex items-center gap-2">
-            <I18nProvider initialLocale={locale}>
-              <LanguageSelector />
-            </I18nProvider>
+            <LanguageSelector />
             <Button asChild variant="ghost" size="sm">
               <Link href="/">
                 <ArrowLeft /> {t("auth.backHome")}

@@ -46,7 +46,17 @@
     "settings": "設定",
     "projectHealth": "プロジェクト健全性",
     "documentation": "ドキュメント",
-    "signOut": "サインアウト"
+    "signOut": "サインアウト",
+    "features": "機能",
+    "howItWorks": "使い方",
+    "security": "セキュリティ",
+    "docs": "ドキュメント",
+    "continueWithGithub": "GitHub で続行",
+    "dashboard": "ダッシュボード",
+    "openDashboard": "ダッシュボードを開く",
+    "toggleMenu": "メニューを開く",
+    "mainNav": "メインナビゲーション",
+    "mobileNav": "モバイルナビゲーション"
   },
   "topbar": {
     "workspace": "ワークスペース",
@@ -215,5 +225,143 @@
     "description": "このプロジェクトを無料でオープンソースのまま、継続的に改善できるようご支援ください。",
     "cta": "Buy Me a Coffee",
     "sponsor": "GitHub Sponsors で支援する"
+  },
+  "landing": {
+    "hero": {
+      "badge": "オープンソース · MIT ライセンス · GitHub API で公開",
+      "titleLine1": "あなたの GitHub を。",
+      "titleLine2": "あなたのアイデンティティに。",
+      "description": "GitHub プロフィールをデザインし、細部までカスタマイズして、新しいアイデンティティをワンクリックで公開。",
+      "primaryCta": "無料で始める",
+      "secondaryCta": "テンプレートを見る",
+      "note": "コアエディタは永久無料 · クレジットカード不要 · いつでもアクセス解除"
+    },
+    "stats": {
+      "themes": "組み込みテーマ",
+      "widgets": "README ウィジェット",
+      "click": "クリックで公開",
+      "yaml": "行の YAML"
+    },
+    "howItWorks": {
+      "eyebrow": "使い方",
+      "title": "空のプロフィールから数分で完成したアイデンティティへ",
+      "description": "YAML もバッジ探しも、壊れた URL のコピペも不要。3 ステップ、すべて取り消し可能。",
+      "steps": {
+        "connect": {
+          "title": "GitHub を連携",
+          "description": "OAuth でサインイン。要求するのは read:user と public_repo のみ — パスワードも、プライベートリポジトリへの書き込み権限も要求しません。"
+        },
+        "design": {
+          "title": "スキンをデザイン",
+          "description": "テンプレートまたは白紙から開始。パレットを調整し、ウィジェットを追加し、README ビルダーでストーリーを書きます。"
+        },
+        "publish": {
+          "title": "ワンクリックで公開",
+          "description": "正確な diff を確認して確定すれば、プロフィール README が GitHub にコミットされます。以前のバージョンはいつでも復元可能。"
+        }
+      }
+    },
+    "templates": {
+      "eyebrow": "テンプレートギャラリー",
+      "title": "あなたらしさに合う見た目から始める",
+      "description": "厳選された 10 種類の出発点。色・セクション・ウィジェットはすべて編集可能。",
+      "browseAll": "すべてのテンプレート",
+      "use": "このテンプレートを使う"
+    },
+    "features": {
+      "eyebrow": "すべて込み",
+      "title": "Markdown スニペット生成器ではなく、スタジオ",
+      "description": "すべてのウィジェットは実サービスに接続され、変更はプレビューでき、公開は GitHub REST API 経由です。",
+      "items": {
+        "editor": {
+          "title": "ビジュアルスキンエディタ",
+          "description": "色・バナー・タイポグラフィ・レイアウトを 1 つのパネルで — 入力と同時に更新される GitHub 再現プレビュー付き。"
+        },
+        "widgets": {
+          "title": "ちゃんと表示されるウィジェット",
+          "description": "統計、使用言語、連続日数、トロフィー、アクティビティグラフ、ソーシャルバッジ、訪問者カウンターをすべてテーマ対応。"
+        },
+        "preview": {
+          "title": "GitHub のライブプレビュー",
+          "description": "公開前に、デスクトップでもモバイルでも訪問者と同じ見え方でプロフィールを確認。"
+        },
+        "publishing": {
+          "title": "ワンクリック公開",
+          "description": "必要ならプロフィールリポジトリを作成し、既存 README をバックアップして GitHub API で新しい README をコミットします。"
+        },
+        "themeStudio": {
+          "title": "Theme Studio",
+          "description": "本格的なテーマシステム：{{compositions}} 種類の構成にまたがる {{themes}} の組み込みテーマ。50 テーマの 3D コレクション、独立したアニメーションエンジン、テーマミキサー、ビジュアル + JSON ビルダー、元に戻す/やり直し、自動保存、インポート/エクスポート、コミュニティ公開まで。"
+        },
+        "ai": {
+          "title": "AI プロフィール生成",
+          "description": "役割とスキルを書けば、公開前に編集できる構造化されたプロ品質の README 草稿が手に入ります。"
+        },
+        "history": {
+          "title": "バージョン履歴",
+          "description": "公開のたびに前の README をスナップショット。いつでも任意のバージョンに戻せます — 何も失われません。"
+        }
+      }
+    },
+    "security": {
+      "eyebrow": "セキュリティとプライバシー",
+      "title": "OAuth トークンを正しく扱うための設計",
+      "description": "エディタはブラウザで動作し、トークンがサーバーから出ることはありません。",
+      "serverOnly": "サーバー専用",
+      "points": {
+        "encryption": "アクセストークンは AES-256-GCM で暗号化し、サーバー側の PostgreSQL に保存。",
+        "pkce": "PKCE と state 検証を備えた OAuth Authorization Code フロー。",
+        "scopes": "最小スコープ：read:user、user:email、public_repo。プライベートリポジトリは対象外。",
+        "confirmation": "GitHub への書き込み前に必ず明示的な確認と diff レビュー。"
+      },
+      "note": "トークンは API レスポンスにもクライアントバンドルにも含まれません。"
+    },
+    "highlights": {
+      "preview": {
+        "title": "即時プレビュー",
+        "text": "状態駆動のレンダリングで、編集中にサーバー往復は不要。"
+      },
+      "api": {
+        "title": "実際の API 呼び出し",
+        "text": "Octokit 互換の REST 呼び出し、競合検出とバックアップ付き。"
+      },
+      "community": {
+        "title": "コミュニティスキン",
+        "text": "スキンをマーケットプレイスに公開し、リンクを共有し、他の人のスキンをインストール。"
+      }
+    },
+    "faq": {
+      "eyebrow": "よくある質問",
+      "title": "連携前にストレートな回答を",
+      "description": "他に疑問があれば、ドキュメントを読むか GitHub で issue を作成してください。",
+      "items": {
+        "interface": {
+          "question": "これで GitHub の画面は変わりますか？",
+          "answer": "いいえ — どのツールでもできません。GitHub はプロフィールへの独自 CSS を許可していません。GitSkin がカスタマイズするのは GitHub が許す範囲：プロフィール README と、その画像・バッジ・統計カード・バナー・レイアウトです。結果として、GitHub 互換のまま完全に自分仕様に見えるプロフィールになります。"
+        },
+        "permissions": {
+          "question": "GitHub アプリはどの権限を要求しますか？",
+          "answer": "公開プロフィールを読む read:user、メール表示のための user:email（任意）、そして <username>/<username> リポジトリを作成して README をコミットする public_repo です。プライベートリポジトリへのアクセスやパスワードは決して要求しません。"
+        },
+        "readme": {
+          "question": "既存の README は上書きされますか？",
+          "answer": "無断で上書きすることはありません。公開前に完全な diff と確認ダイアログが表示されます。書き込み前に現在の README を履歴に保存するので、いつでも復元できます。"
+        },
+        "tokens": {
+          "question": "アクセストークンはどこに保存されますか？",
+          "answer": "アクセストークンはサーバー専用キーで AES-256-GCM 暗号化され、PostgreSQL に保存され、ブラウザには送信されません。ブラウザが受け取るのは不透明な httpOnly セッション Cookie のみです。"
+        },
+        "openSource": {
+          "question": "このプロジェクトはオープンソースですか？",
+          "answer": "はい。GitSkin は MIT ライセンスで公開されています。自前の GitHub OAuth アプリと任意の PostgreSQL でセルフホストできます。"
+        }
+      }
+    },
+    "cta": {
+      "title": "プロフィールは最初に読まれるものです。",
+      "description": "そこに意味を持たせましょう。スキンを作り、ライブで確認し、5 分以内に GitHub へ公開できます。",
+      "primary": "無料で始める",
+      "secondary": "ドキュメントを読む"
+    }
   }
 }

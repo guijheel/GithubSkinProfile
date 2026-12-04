@@ -47,7 +47,17 @@
     "settings": "Settings",
     "projectHealth": "Project Health",
     "documentation": "Documentation",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "features": "Features",
+    "howItWorks": "How it works",
+    "security": "Security",
+    "docs": "Docs",
+    "continueWithGithub": "Continue with GitHub",
+    "dashboard": "Dashboard",
+    "openDashboard": "Open dashboard",
+    "toggleMenu": "Toggle menu",
+    "mainNav": "Main",
+    "mobileNav": "Mobile"
   },
   "topbar": {
     "workspace": "Workspace",
@@ -216,5 +226,143 @@
     "description": "Help us keep this project free, open source and continuously improving.",
     "cta": "Buy Me a Coffee",
     "sponsor": "Support this project on GitHub Sponsors"
+  },
+  "landing": {
+    "hero": {
+      "badge": "Open source · MIT licensed · Publish with the GitHub API",
+      "titleLine1": "Your GitHub.",
+      "titleLine2": "Your Identity.",
+      "description": "Design your GitHub profile, customize every detail and publish your new identity in one click.",
+      "primaryCta": "Start for free",
+      "secondaryCta": "Explore templates",
+      "note": "Free forever for the core editor · No credit card · Revoke access anytime"
+    },
+    "stats": {
+      "themes": "built-in themes",
+      "widgets": "README widgets",
+      "click": "click to publish",
+      "yaml": "lines of YAML"
+    },
+    "howItWorks": {
+      "eyebrow": "How it works",
+      "title": "From blank profile to shipped identity in minutes",
+      "description": "No YAML, no badge-hunting, no copy-pasting broken URLs. Three steps, fully reversible.",
+      "steps": {
+        "connect": {
+          "title": "Connect GitHub",
+          "description": "Sign in with OAuth. We request read:user and public_repo — never your password, never write access to private repos."
+        },
+        "design": {
+          "title": "Design your skin",
+          "description": "Start from a template or a blank canvas. Tune the palette, add widgets and write your story in the README builder."
+        },
+        "publish": {
+          "title": "Publish in one click",
+          "description": "Review the exact diff, confirm, and your profile README is committed to GitHub. Restore older versions anytime."
+        }
+      }
+    },
+    "templates": {
+      "eyebrow": "Template gallery",
+      "title": "Start from a look that fits who you are",
+      "description": "Ten hand-tuned starting points. Every color, section and widget stays editable.",
+      "browseAll": "Browse all templates",
+      "use": "Use template"
+    },
+    "features": {
+      "eyebrow": "Everything included",
+      "title": "A studio, not a Markdown snippet generator",
+      "description": "Every widget is wired to a real service, every change is previewable, and publishing goes through the GitHub REST API.",
+      "items": {
+        "editor": {
+          "title": "Visual skin editor",
+          "description": "Colors, banners, typography and layout controls in one panel — with a GitHub-accurate preview that updates as you type."
+        },
+        "widgets": {
+          "title": "Widgets that actually render",
+          "description": "Stats, top languages, streak, trophies, activity graphs, social badges and a visitor counter, all themeable."
+        },
+        "preview": {
+          "title": "Live GitHub preview",
+          "description": "See your profile the way visitors do, on desktop and mobile, before anything is published."
+        },
+        "publishing": {
+          "title": "One-click publishing",
+          "description": "We create your profile repository if needed, back up the existing README and commit the new one via the GitHub API."
+        },
+        "themeStudio": {
+          "title": "Theme Studio",
+          "description": "A full theme system: {{themes}} built-in themes across {{compositions}} compositions, including a 50-theme 3D collection, an independent animation engine, a theme mixer, a visual + JSON builder, undo/redo, autosave, import/export and community publishing."
+        },
+        "ai": {
+          "title": "AI profile generator",
+          "description": "Describe your role and skills; get a structured, professional README draft you can edit before publishing."
+        },
+        "history": {
+          "title": "Version history",
+          "description": "Every deployment snapshots the previous README. Restore any version at any time — nothing is lost."
+        }
+      }
+    },
+    "security": {
+      "eyebrow": "Security & privacy",
+      "title": "Built to handle OAuth tokens the right way",
+      "description": "The editor runs in your browser; tokens never leave the server.",
+      "serverOnly": "server only",
+      "points": {
+        "encryption": "AES-256-GCM encrypted access tokens, stored server-side in PostgreSQL.",
+        "pkce": "OAuth Authorization Code flow with PKCE and state verification.",
+        "scopes": "Minimal scopes: read:user, user:email, public_repo. No private repos.",
+        "confirmation": "Explicit confirmation and diff review before any GitHub write."
+      },
+      "note": "Tokens are never included in API responses or client bundles."
+    },
+    "highlights": {
+      "preview": {
+        "title": "Instant preview",
+        "text": "State-driven rendering, no server round-trip needed while you edit."
+      },
+      "api": {
+        "title": "Real API calls",
+        "text": "Octokit-compatible REST calls with conflict detection and backups."
+      },
+      "community": {
+        "title": "Community skins",
+        "text": "Publish your skin to the marketplace, share a link, or install someone else's."
+      }
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Straight answers before you connect",
+      "description": "Anything else? Read the documentation or open an issue on GitHub.",
+      "items": {
+        "interface": {
+          "question": "Does this change GitHub's interface?",
+          "answer": "No — and no tool can. GitHub does not allow custom CSS on profiles. GitSkin customizes what GitHub does let you control: your profile README, its images, badges, stats cards, banners and layout. The result is a profile that feels completely custom while staying compatible with GitHub."
+        },
+        "permissions": {
+          "question": "Which permissions does the GitHub app request?",
+          "answer": "read:user to read your public profile, user:email (optional) to display your email, and public_repo to create the <username>/<username> repository and commit its README. We never request access to private repositories and never ask for your password."
+        },
+        "readme": {
+          "question": "Will my existing README be overwritten?",
+          "answer": "Never silently. Before publishing you see the full diff and a confirmation dialog. Before writing, we snapshot the current README into your version history so you can restore it at any time."
+        },
+        "tokens": {
+          "question": "Where are my access tokens stored?",
+          "answer": "Access tokens are encrypted with AES-256-GCM using a server-only key, stored in PostgreSQL and never sent to the browser. The browser only receives an opaque, httpOnly session cookie."
+        },
+        "openSource": {
+          "question": "Is the project open source?",
+          "answer": "Yes. GitSkin is released under the MIT license. You can self-host it with your own GitHub OAuth app and any PostgreSQL database."
+        }
+      }
+    },
+    "cta": {
+      "title": "Your profile is the first thing they read.",
+      "description": "Make it count. Build a skin, preview it live and publish it to GitHub in under five minutes.",
+      "primary": "Start for free",
+      "secondary": "Read the docs"
+    }
   }
 }
