@@ -364,5 +364,13 @@
       "primary": "Commencer gratuitement",
       "secondary": "Lire la documentation"
     }
+  },
+  "error": {
+    "title": "Une erreur est survenue",
+    "dashboardTitle": "Le tableau de bord n’a pas pu être chargé",
+    "description": "La page n’a pas pu être affichée. Vos données n’ont pas été modifiées et rien n’a été publié sur GitHub.",
+    "retry": "Réessayer",
+    "home": "Retour à l’accueil",
+    "digest": "Référence de l’erreur : {{digest}}"
   }
 }

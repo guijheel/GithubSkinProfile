@@ -7,6 +7,7 @@ import {
 } from "@/lib/github";
 import { db } from "@/lib/db";
 import { createSession } from "@/lib/session";
+import { logger } from "@/lib/logger";
 import { env } from "@/lib/env";
 import { safeEqual } from "@/lib/crypto";
 import { safeNextPath } from "@/lib/redirects";
@@ -98,7 +99,7 @@ export async function GET(request: NextRequest) {
     response.cookies.delete(NEXT_COOKIE);
     return response;
   } catch (error) {
-    console.error("[auth] callback failed", error);
+    logger.error("auth.callback_failed", { error });
     return fail("oauth_failed");
   }
 }

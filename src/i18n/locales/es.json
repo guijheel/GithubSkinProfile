@@ -364,5 +364,13 @@
       "primary": "Empezar gratis",
       "secondary": "Leer la documentación"
     }
+  },
+  "error": {
+    "title": "Algo salió mal",
+    "dashboardTitle": "No se pudo cargar el panel",
+    "description": "La página no se pudo mostrar. Tus datos no se modificaron y no se publicó nada en GitHub.",
+    "retry": "Reintentar",
+    "home": "Volver al inicio",
+    "digest": "Referencia del error: {{digest}}"
   }
 }

@@ -364,5 +364,13 @@
       "primary": "Kostenlos starten",
       "secondary": "Doku lesen"
     }
+  },
+  "error": {
+    "title": "Etwas ist schiefgelaufen",
+    "dashboardTitle": "Das Dashboard konnte nicht geladen werden",
+    "description": "Die Seite konnte nicht dargestellt werden. Deine Daten wurden nicht verändert und nichts auf GitHub veröffentlicht.",
+    "retry": "Erneut versuchen",
+    "home": "Zurück zur Startseite",
+    "digest": "Fehlerreferenz: {{digest}}"
   }
 }

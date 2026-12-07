@@ -364,5 +364,13 @@
       "primary": "Start for free",
       "secondary": "Read the docs"
     }
+  },
+  "error": {
+    "title": "Something went wrong",
+    "dashboardTitle": "The dashboard could not be loaded",
+    "description": "The page could not be rendered. Your data was not modified and nothing was published to GitHub.",
+    "retry": "Try again",
+    "home": "Back to home",
+    "digest": "Error reference: {{digest}}"
   }
 }

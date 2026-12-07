@@ -364,5 +364,13 @@
       "primary": "Começar grátis",
       "secondary": "Ler a documentação"
     }
+  },
+  "error": {
+    "title": "Ocorreu um erro",
+    "dashboardTitle": "Não foi possível carregar o painel",
+    "description": "A página não pôde ser apresentada. Os seus dados não foram alterados e nada foi publicado no GitHub.",
+    "retry": "Tentar novamente",
+    "home": "Voltar ao início",
+    "digest": "Referência do erro: {{digest}}"
   }
 }

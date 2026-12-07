@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/session";
+import { logger } from "@/lib/logger";
 import { defaultSkinConfig, parseSkinConfig, skinConfigSchema } from "@/lib/skin/schema";
 import { getTemplate } from "@/lib/skin/templates";
 import { randomToken } from "@/lib/crypto";
@@ -59,7 +60,7 @@ export async function createSkin(input: unknown): Promise<ActionResult<{ id: str
     if (error instanceof Error && error.message === "UNAUTHENTICATED") {
       return { ok: false, error: "Your session expired. Sign in again." };
     }
-    console.error("[createSkin]", error);
+    logger.error("skin.create_failed", { error });
     return { ok: false, error: "Could not create the skin." };
   }
 }
@@ -104,7 +105,7 @@ export async function updateSkin(input: unknown): Promise<ActionResult> {
     if (error instanceof Error && error.message === "UNAUTHENTICATED") {
       return { ok: false, error: "Your session expired. Sign in again." };
     }
-    console.error("[updateSkin]", error);
+    logger.error("skin.update_failed", { error });
     return { ok: false, error: "Could not save the skin." };
   }
 }

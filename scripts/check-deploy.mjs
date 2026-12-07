@@ -135,6 +135,22 @@ if (!encryptionKey) {
   if (bytes !== 32) add("error", `TOKEN_ENCRYPTION_KEY must decode to 32 bytes (found ${bytes}).`);
 }
 
+/* ------------------------- cron and monitoring -------------------------- */
+const cronSecret = value("CRON_SECRET");
+if (!cronSecret) {
+  add(
+    "warn",
+    "CRON_SECRET is unset: /api/cron/cleanup always answers 401, so expired sessions and old audits are never purged.",
+  );
+} else if (cronSecret.length < 24) {
+  add("warn", "CRON_SECRET is short; use at least 32 random hex characters (`openssl rand -hex 32`).");
+}
+
+const sentryDsn = value("SENTRY_DSN");
+if (sentryDsn && !/^https:\/\//.test(sentryDsn)) {
+  add("error", "SENTRY_DSN must be an https DSN; events are dropped otherwise.");
+}
+
 /* ---------------------------- GitHub OAuth ------------------------------ */
 if (!value("GITHUB_CLIENT_ID")) add("error", "GITHUB_CLIENT_ID is missing.");
 if (!value("GITHUB_CLIENT_SECRET")) add("error", "GITHUB_CLIENT_SECRET is missing.");

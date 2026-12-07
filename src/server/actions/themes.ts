@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { randomToken } from "@/lib/crypto";
+import { logger } from "@/lib/logger";
 import { rateLimit } from "@/lib/rate-limit";
 import { requireUser } from "@/lib/session";
 import { getGithubToken, getRepository, createUserRepository, getFileSha, putFile } from "@/lib/github";
@@ -149,7 +150,7 @@ export async function createTheme(input: {
     if (error instanceof Error && error.message === "UNAUTHENTICATED") {
       return { ok: false, error: "Your session expired. Sign in again." };
     }
-    console.error("[createTheme]", error);
+    logger.error("theme.create_failed", { error });
     return { ok: false, error: "Could not create the theme." };
   }
 }
@@ -215,7 +216,7 @@ export async function saveTheme(input: unknown): Promise<ActionResult<{ version:
     if (error instanceof Error && error.message === "UNAUTHENTICATED") {
       return { ok: false, error: "Your session expired. Sign in again." };
     }
-    console.error("[saveTheme]", error);
+    logger.error("theme.save_failed", { error });
     return { ok: false, error: "Could not save the theme." };
   }
 }
@@ -250,7 +251,7 @@ export async function duplicateTheme(source: string): Promise<ActionResult<{ id:
     revalidatePath("/dashboard/themes");
     return { ok: true, data: { id: row.id } };
   } catch (error) {
-    console.error("[duplicateTheme]", error);
+    logger.error("theme.duplicate_failed", { error });
     return { ok: false, error: "Could not duplicate the theme." };
   }
 }
@@ -350,7 +351,7 @@ export async function importTheme(input: unknown): Promise<ActionResult<{ id: st
     revalidatePath("/dashboard/themes");
     return { ok: true, data: { id: row.id } };
   } catch (error) {
-    console.error("[importTheme]", error);
+    logger.error("theme.import_failed", { error });
     return { ok: false, error: "Could not import the theme." };
   }
 }
@@ -447,7 +448,7 @@ export async function restoreThemeVersion(
     revalidatePath(`/dashboard/themes/${version.themeId}`);
     return { ok: true, data: { theme: parsed.theme } };
   } catch (error) {
-    console.error("[restoreThemeVersion]", error);
+    logger.error("theme.restore_failed", { error });
     return { ok: false, error: "Could not restore this version." };
   }
 }
@@ -532,7 +533,7 @@ export async function applyTheme(input: unknown): Promise<ActionResult<{ skinId:
     revalidatePath("/dashboard/themes");
     return { ok: true, data: { skinId: skin.id } };
   } catch (error) {
-    console.error("[applyTheme]", error);
+    logger.error("theme.apply_failed", { error });
     return { ok: false, error: "Could not apply the theme." };
   }
 }
@@ -677,7 +678,7 @@ export async function publishThemeToGithub(
       data: { repoUrl: repo.html_url, commitUrl: commit.commit.html_url },
     };
   } catch (error) {
-    console.error("[publishThemeToGithub]", error);
+    logger.error("theme.publish_failed", { error });
     return { ok: false, error: "Could not publish the theme to GitHub." };
   }
 }

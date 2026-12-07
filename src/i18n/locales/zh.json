@@ -363,5 +363,13 @@
       "primary": "免费开始",
       "secondary": "阅读文档"
     }
+  },
+  "error": {
+    "title": "出现问题",
+    "dashboardTitle": "仪表板无法加载",
+    "description": "页面无法显示。你的数据未被修改，也没有向 GitHub 发布任何内容。",
+    "retry": "重试",
+    "home": "返回首页",
+    "digest": "错误编号：{{digest}}"
   }
 }

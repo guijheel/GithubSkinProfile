@@ -93,6 +93,8 @@ Vercel → Project → Settings → Environment Variables. Set values per enviro
 | `GITHUB_CLIENT_ID` | production OAuth app | preview OAuth app | no | |
 | `GITHUB_CLIENT_SECRET` | production OAuth app | preview OAuth app | **yes** | |
 | `GITHUB_OAUTH_SCOPES` | `user user:email public_repo` | same | no | `repo` only if private repositories are scanned |
+| `CRON_SECRET` | `openssl rand -hex 32` | separate value | **yes** | Vercel Cron sends it as a Bearer token to `/api/cron/cleanup`; without it the endpoint always answers 401 |
+| `SENTRY_DSN` | optional | optional | **yes** | Errors are always written as JSON logs; with a DSN they are also posted to Sentry, token-scrubbed |
 | `ZAI_API_KEY` / `ZAI_API_BASE` / `ZAI_MODEL` | optional | optional | key is secret | AI README generation stays disabled without a key |
 | `NEXT_PUBLIC_GITHUB_REPO_URL` | official repository | same | no | Enables footer GitHub links |
 | `NEXT_PUBLIC_BUYMEACOFFEE_URL` | support page | same | no | Footer support block stays hidden when empty |
@@ -226,6 +228,22 @@ Migration files are applied by CI from an empty database before every merge, so
 the committed history is proven to build the schema on its own.
 
 3. Optionally seed nothing: the app creates users on first GitHub sign-in.
+
+## 8bis. Observability and scheduled maintenance
+
+| Piece | Behaviour |
+| --- | --- |
+| `GET /api/health` | Pings PostgreSQL, returns `{ status: "ok" }` (200) or `{ status: "degraded" }` (503). `noindex`, no cache, no detail, not rate limited, so a probe cannot lock itself out |
+| Logs | `src/lib/logger.ts` writes one JSON object per line, masks token/secret/authorization/cookie keys and GitHub token patterns |
+| Sentry | Optional: only active when `SENTRY_DSN` is set; the payload is scrubbed with the logger rules; every failure is swallowed |
+| Error boundaries | `src/app/error.tsx`, `src/app/dashboard/error.tsx`, `src/app/global-error.tsx`: localized, retry button, Vercel `digest` only, never a stack trace |
+| Cron | `vercel.json` calls `/api/cron/cleanup` daily at 03:00 UTC with `Authorization: Bearer $CRON_SECRET`; it deletes expired sessions and `ProfileAudit`/`RepoAudit` rows older than 90 days |
+
+Test the cron by hand with the production secret:
+
+```bash
+curl -i -H "Authorization: Bearer $CRON_SECRET" https://<votre-domaine>/api/cron/cleanup
+```
 
 ## 9. SEO and routing after the switch
 

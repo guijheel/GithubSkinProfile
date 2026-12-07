@@ -364,5 +364,13 @@
       "primary": "Inizia gratis",
       "secondary": "Leggi la documentazione"
     }
+  },
+  "error": {
+    "title": "Si è verificato un errore",
+    "dashboardTitle": "Impossibile caricare la dashboard",
+    "description": "La pagina non è stata mostrata. I tuoi dati non sono stati modificati e nulla è stato pubblicato su GitHub.",
+    "retry": "Riprova",
+    "home": "Torna alla home",
+    "digest": "Riferimento errore: {{digest}}"
   }
 }
