@@ -5,8 +5,11 @@ import { encryptToken } from "../../src/lib/crypto";
 import { db } from "../../src/lib/db";
 import { SESSION_COOKIE } from "../../src/lib/session-cookie";
 import { createSessionRecord } from "../../src/lib/session-store";
+import { BUILTIN_THEMES } from "../../src/lib/themes/builtin";
 
 const GITHUB_ID = 989898;
+/** Published so the CSP spec can open a theme page and its sandboxed preview. */
+export const PUBLIC_THEME_SLUG = "e2e-public-theme";
 const USERNAME = "e2e-alice";
 const STUB_TOKEN = process.env.GITHUB_STUB_TOKEN ?? "e2e-token";
 
@@ -47,6 +50,24 @@ export default async function globalSetup() {
       encryptedAccessToken: encryptToken(STUB_TOKEN),
       scopes: "user user:email public_repo",
       githubLogin: USERNAME,
+    },
+  });
+
+  const sample = BUILTIN_THEMES[0]?.theme;
+  if (!sample) throw new Error("BUILTIN_THEMES is empty: cannot seed a public theme for the CSP spec.");
+  await db.theme.create({
+    data: {
+      userId: user.id,
+      name: sample.name,
+      description: sample.description,
+      category: sample.category,
+      tags: [...sample.tags],
+      slug: PUBLIC_THEME_SLUG,
+      // Round-tripped so Prisma receives a plain JSON value.
+      document: JSON.parse(JSON.stringify(sample)),
+      colors: JSON.parse(JSON.stringify(sample.colors)),
+      version: sample.version,
+      isPublic: true,
     },
   });
 

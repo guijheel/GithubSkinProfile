@@ -1,7 +1,8 @@
+import { THEME_SITE_CSP } from "@/lib/csp";
 import { animationClasses, buildAnimationCss, resolveAnimations } from "@/lib/themes/animations";
 import { compositionEntry } from "@/lib/themes/catalog";
 import { buildLayoutCss } from "@/lib/themes/layout";
-import { categoryLabel, isLightTheme, type ThemeDocument } from "@/lib/themes/schema";
+import { categoryLabel, isLightTheme, isSafeHttpsUrl, type ThemeDocument } from "@/lib/themes/schema";
 
 export type ThemeSiteMeta = {
   name: string;
@@ -24,6 +25,16 @@ function escapeHtml(value: string) {
         return "&#39;";
     }
   });
+}
+
+/** Banner images go inside a CSS url(); refuse anything but a plain https URL. */
+function bannerImageUrl(value: string) {
+  if (!value || !isSafeHttpsUrl(value)) return "";
+  // url.href percent-encodes quotes and spaces, so the CSS url("...") string
+  // cannot be closed early by a crafted path.
+  return escapeHtml(new URL(value).href).replace(/[()]/g, (character) =>
+    character === "(" ? "%28" : "%29",
+  );
 }
 
 const DEMO = {
@@ -181,8 +192,9 @@ export function buildThemeSite(document: ThemeDocument, meta: ThemeSiteMeta) {
         <span>${escapeHtml(category)}</span>
       </div>`;
 
-  const animatedBannerMarkup = document.banner.variant === "image" && document.banner.imageUrl
-    ? `<div class="banner ${classes.enter}" role="img" aria-label="${name} banner" style="background:linear-gradient(${colors.background}CC, ${colors.background}CC), url(${document.banner.imageUrl}) center/cover"></div>`
+  const bannerImage = bannerImageUrl(document.banner.imageUrl);
+  const animatedBannerMarkup = document.banner.variant === "image" && bannerImage
+    ? `<div class="banner ${classes.enter}" role="img" aria-label="${name} banner" style="background:linear-gradient(${colors.background}CC, ${colors.background}CC), url(&quot;${bannerImage}&quot;) center/cover"></div>`
     : bannerMarkup;
 
   const bannerSection =
@@ -707,6 +719,7 @@ ${buildAnimationCss(animations)}`;
   const html = `<!doctype html>
 <html lang="en">
 <head>
+  <meta http-equiv="Content-Security-Policy" content="${THEME_SITE_CSP}">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">

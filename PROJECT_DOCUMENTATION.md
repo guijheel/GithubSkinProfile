@@ -1845,7 +1845,9 @@ sequenceDiagram
 - `safeNextPath` contre l'open-redirect.
 - Assainissement Markdown (`rehype-sanitize`) sur tout contenu rendu.
 - Imports de thème : HTTPS obligatoire, anti-SSRF (résolution DNS + liste d'adresses privées), revalidation des redirections, limite 200 KB, rejet de `<script`/`javascript:`.
-- En-têtes de sécurité dans [next.config.ts](next.config.ts) : `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, `Strict-Transport-Security`, et `Content-Security-Policy` **en production uniquement**.
+- En-têtes de sécurité statiques dans [next.config.ts](next.config.ts) : `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, `Strict-Transport-Security`.
+- `Content-Security-Policy` construite **par requête** dans [src/middleware.ts](src/middleware.ts) (nonce `script-src 'strict-dynamic'`, `style-src 'unsafe-inline'` pour l'aperçu de thème), désactivée en développement ; bascule `Content-Security-Policy-Report-Only` via `CSP_REPORT_ONLY`.
+- Sites de thème générés : CSP en méta **première balise de `<head>`** (`default-src 'none'`), aperçu en iframe `sandbox=""`.
 - `X-Robots-Tag: noindex` sur `/dashboard` et `/api`.
 
 ---
@@ -1868,12 +1870,12 @@ sequenceDiagram
 
 | Fichier attendu | Présent | Contenu |
 | --- | --- | --- |
-| `vercel.json` | Oui | `{ "$schema": "…", "framework": "nextjs" }` — aucun rewrite, aucune function, aucun cron |
+| `vercel.json` | Oui | `{ "$schema": "…", "framework": "nextjs", "crons": [{ "path": "/api/cron/cleanup", "schedule": "0 3 * * *" }] }` — aucun rewrite, aucune function |
 | `Dockerfile` | Non | NON TROUVÉ |
 | `docker-compose.yml` | Non | NON TROUVÉ |
 | `netlify.toml` | Non | NON TROUVÉ |
 | `nginx.conf` | Non | NON TROUVÉ |
-| `.github/workflows/*` | Non | NON TROUVÉ (aucune CI) |
+| `.github/workflows/*` | Oui | [ci.yml](.github/workflows/ci.yml) : jobs `quality` (lint, typecheck, tests + couverture, i18n, build), `migrations` (PostgreSQL 16, `db:deploy`, `migrate status`, `migrate diff`) et `e2e` (Playwright) |
 | Scripts de déploiement | Oui (partiel) | [scripts/check-deploy.mjs](scripts/check-deploy.mjs) : validation **avant** déploiement, ne déploie rien |
 | Configuration cloud | Non | NON TROUVÉ |
 
@@ -1885,9 +1887,10 @@ sequenceDiagram
 | `/branding/:path*` | `Cache-Control: public, max-age=31536000, immutable` |
 | `/dashboard/:path*` | `X-Robots-Tag: noindex, nofollow` |
 | `/api/:path*` | `X-Robots-Tag: noindex, nofollow` |
+| Toutes les pages | `Content-Security-Policy` (ou `…-Report-Only` si `CSP_REPORT_ONLY=true`), générée par le middleware |
 | Toutes les routes si `VERCEL_ENV=preview` | `X-Robots-Tag: noindex, nofollow` |
 
-CSP (production) : `default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self' https://github.com; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' https:; frame-src 'self'`.
+CSP (production, par requête, nonce base64 aléatoire) : `default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self' https://github.com; script-src 'self' 'nonce-<frais>' 'strict-dynamic'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; media-src 'self' https:; frame-src 'self'; upgrade-insecure-requests`. Le nonce est aussi posé sur la requête (`x-nonce`), ce qui permet à Next de signer ses scripts inline et à `JsonLd` de signer le JSON-LD. Aucun `'unsafe-inline'`/`'unsafe-eval'` de script en production.
 
 ### Images distantes autorisées (`next.config.ts`)
 

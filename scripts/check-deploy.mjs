@@ -146,6 +146,19 @@ if (!cronSecret) {
   add("warn", "CRON_SECRET is short; use at least 32 random hex characters (`openssl rand -hex 32`).");
 }
 
+const reportOnly = value("CSP_REPORT_ONLY");
+if (reportOnly && reportOnly !== "true" && reportOnly !== "false") {
+  add("warn", "CSP_REPORT_ONLY must be \"true\" or \"false\"; anything else keeps the policy enforced.");
+}
+if (reportOnly === "true") {
+  add("warn", "CSP_REPORT_ONLY is enabled: the policy is observed, not enforced. Switch it off once the reports are clean.");
+}
+
+const cspReportUri = value("CSP_REPORT_URI");
+if (cspReportUri && !/^https:\/\//.test(cspReportUri)) {
+  add("error", "CSP_REPORT_URI must be an https URL; browsers drop reports sent over http.");
+}
+
 const sentryDsn = value("SENTRY_DSN");
 if (sentryDsn && !/^https:\/\//.test(sentryDsn)) {
   add("error", "SENTRY_DSN must be an https DSN; events are dropped otherwise.");

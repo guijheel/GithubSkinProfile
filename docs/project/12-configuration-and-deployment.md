@@ -89,7 +89,7 @@ npm run dev
 - `images.formats: ["image/avif", "image/webp"]` ;
 - domaines d’images distantes autorisés : `avatars.githubusercontent.com`, `github-readme-stats.vercel.app`, `github-readme-streak-stats.herokuapp.com`, `github-profile-trophy.vercel.app`, `github-readme-activity-graph.vercel.app`, `img.shields.io`, `komarev.com` ;
 - en-têtes globaux : `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, HSTS ;
-- CSP uniquement en production ;
+- CSP construite par requête dans `src/middleware.ts` (nonce), en production uniquement ; le mode `CSP_REPORT_ONLY=true` la diffuse en `Content-Security-Policy-Report-Only` ;
 - cache immutable pour `/branding/*` ;
 - `X-Robots-Tag: noindex, nofollow` sur `/dashboard/*` et `/api/*` ;
 - `X-Robots-Tag` global en preview Vercel.
@@ -99,12 +99,13 @@ npm run dev
 ```text
 default-src 'self'; base-uri 'self'; object-src 'none';
 frame-ancestors 'self'; form-action 'self' https://github.com;
-script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';
+script-src 'self' 'nonce-<frais>' 'strict-dynamic'; style-src 'self' 'unsafe-inline';
 img-src 'self' data: blob: https:; font-src 'self' data:;
-connect-src 'self' https:; media-src 'self' https:; frame-src 'self'
+connect-src 'self'; media-src 'self' https:; frame-src 'self';
+upgrade-insecure-requests
 ```
 
-Elle est volontairement compatible avec le bootstrap inline de Next.js et les badges distants.
+Le nonce est régénéré à chaque requête et posé sur la requête (`x-nonce`) ; Next y rattache ses scripts inline et `JsonLd` signe le JSON-LD. Les documents de thème générés portent leur propre méta CSP (`default-src 'none'`) et l'aperçu tourne dans une iframe `sandbox=""`.
 
 ## Configuration Prisma
 

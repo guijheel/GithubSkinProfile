@@ -62,7 +62,12 @@ export function ThemeSitePreview({
           key={`${device}-${reloadKey}`}
           title={`${label} — static site preview`}
           srcDoc={standalone}
-          sandbox="allow-same-origin"
+          // Empty sandbox: the Pages site is static, so the preview never needs
+          // scripts, forms or same-origin access. It also inherits the parent
+          // policy, which blocks scripts in srcdoc documents.
+          sandbox=""
+          referrerPolicy="no-referrer"
+          loading="lazy"
           className={cn(
             "h-[560px] rounded-xl border border-border bg-white transition-[width] duration-300",
             device === "mobile" ? "w-[390px]" : "w-full",

@@ -95,6 +95,8 @@ Vercel → Project → Settings → Environment Variables. Set values per enviro
 | `GITHUB_OAUTH_SCOPES` | `user user:email public_repo` | same | no | `repo` only if private repositories are scanned |
 | `CRON_SECRET` | `openssl rand -hex 32` | separate value | **yes** | Vercel Cron sends it as a Bearer token to `/api/cron/cleanup`; without it the endpoint always answers 401 |
 | `SENTRY_DSN` | optional | optional | **yes** | Errors are always written as JSON logs; with a DSN they are also posted to Sentry, token-scrubbed |
+| `CSP_REPORT_ONLY` | unset | unset | **yes** | `"true"` serves the policy as `Content-Security-Policy-Report-Only` during a rollout; unset enforces it |
+| `CSP_REPORT_URI` | optional | optional | **yes** | Collector for CSP reports, https only |
 | `ZAI_API_KEY` / `ZAI_API_BASE` / `ZAI_MODEL` | optional | optional | key is secret | AI README generation stays disabled without a key |
 | `NEXT_PUBLIC_GITHUB_REPO_URL` | official repository | same | no | Enables footer GitHub links |
 | `NEXT_PUBLIC_BUYMEACOFFEE_URL` | support page | same | no | Footer support block stays hidden when empty |
@@ -244,6 +246,43 @@ Test the cron by hand with the production secret:
 ```bash
 curl -i -H "Authorization: Bearer $CRON_SECRET" https://<votre-domaine>/api/cron/cleanup
 ```
+
+## 8ter. Content Security Policy
+
+Application pages do **not** use a static header. `src/middleware.ts` builds a
+policy per request with a fresh base64 nonce (`src/lib/csp.ts`):
+
+```
+default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self';
+form-action 'self' https://github.com;
+script-src 'self' 'nonce-<fresh>' 'strict-dynamic'; style-src 'self' 'unsafe-inline';
+img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self';
+media-src 'self' https:; frame-src 'self'; upgrade-insecure-requests
+```
+
+The nonce is written to the request headers (`x-nonce` + the policy), which is
+how Next.js attaches it to its own inline bootstrap scripts; server-rendered
+JSON-LD reads `x-nonce` through `JsonLd`. Development keeps **no** policy, as
+before, so React tooling and HMR are not restricted.
+
+Rollout:
+
+1. Deploy with `CSP_REPORT_ONLY=true` (and optionally `CSP_REPORT_URI`) and watch
+   the collector or the browser console on `/`, `/docs`, `/dashboard` and a
+   theme page.
+2. Remove the variable to enforce. Nothing in the app needs `'unsafe-inline'`
+   scripts or `'unsafe-eval'` in production; a warning there is a real bug.
+
+`style-src 'unsafe-inline'` is deliberate: the theme preview renders the
+generated Pages document in a `srcdoc` iframe, which inherits this policy and
+styles itself with an inline `<style>` block.
+
+Theme sites are a separate document and carry their own policy, first in
+`<head>`: `default-src 'none'; style-src 'unsafe-inline'; img-src data: https:;
+font-src data:; base-uri 'none'; form-action 'none'`. The preview iframe is
+`sandbox=""` with `referrerpolicy="no-referrer"`: no scripts, no forms, no
+same-origin access. Banner URLs must be https without credentials, and theme
+text carrying `<script>` or `javascript:` is rejected at import.
 
 ## 9. SEO and routing after the switch
 
