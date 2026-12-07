@@ -27,6 +27,11 @@ export default tseslint.config(
       "public/**",
       "audit/**",
       "docs/**",
+      // Test artefacts.
+      "coverage/**",
+      "playwright-report/**",
+      "test-results/**",
+      "tests/e2e/.auth/**",
     ],
   },
   ...compat.extends("next/core-web-vitals"),

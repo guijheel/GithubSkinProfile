@@ -48,8 +48,8 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Unit tests
-        run: npm test
+      - name: Unit tests and coverage
+        run: npm run coverage
 
       - name: Translation coverage
         run: npm run i18n:check
@@ -105,3 +105,67 @@ jobs:
           --from-config-datasource
           --to-schema prisma/schema.prisma
           --exit-code
+
+  e2e:
+    name: End-to-end and accessibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      # Playwright builds and serves the production bundle; these values never
+      # reach a real deployment.
+      APP_URL: http://127.0.0.1:3100
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/e2e?schema=public
+      GITHUB_CLIENT_ID: ci-client-id
+      GITHUB_CLIENT_SECRET: ci-client-secret
+      GITHUB_OAUTH_SCOPES: user user:email public_repo
+      AUTH_SECRET: ci-only-auth-secret-at-least-32-characters
+      TOKEN_ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      GITHUB_STUB_TOKEN: e2e-token
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Apply migrations
+        run: npm run db:deploy
+
+      # The Playwright webServer runs `next build && next start`, seeds a real
+      # user + session through the global setup, and points GitHub calls at the
+      # local stub (E2E_STUB + GITHUB_API_BASE_URL).
+      - name: End-to-end and axe tests
+        run: npx playwright test
+
+      - name: Upload traces and report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

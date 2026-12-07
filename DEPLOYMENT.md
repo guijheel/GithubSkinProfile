@@ -271,7 +271,34 @@ Then manually verify:
 - [ ] Vercel build logs show no Prisma or environment errors;
 - [ ] Vercel Functions logs show no `DATABASE_URL`/`TOKEN_ENCRYPTION_KEY` errors.
 
-## 11. What still requires manual action
+## 11. Tests and the Playwright suite
+
+The unit suite is split into a `node` project (domain, server actions, route
+handlers) and a `jsdom` project (React components). Coverage is enforced at 75 %
+of lines for `src/lib/**`:
+
+```bash
+npm test          # both projects
+npm run coverage  # same, with the coverage gate
+```
+
+`npm run test:e2e` and `npm run test:a11y` run Playwright against
+`next build && next start`, with a seeded user and session and a local GitHub
+stub. They are not a deployment check; they need:
+
+| Requirement | Detail |
+| --- | --- |
+| `DATABASE_URL` exported | The setup writes a user, a GitHub connection and a session, then deletes them on the next run |
+| Migrations applied | `npm run db:deploy` against that database |
+| `TOKEN_ENCRYPTION_KEY` exported | The seeded GitHub token is encrypted with the app's own helper |
+| Chromium | `npx playwright install chromium` once per machine |
+
+`GITHUB_API_BASE_URL` and `E2E_STUB=1` are set **by `playwright.config.ts`** for
+the test server only. Never put them in the deployment environment: they redirect
+GitHub REST calls (and the access token) to the stub, and `npm run deploy:check`
+rejects them.
+
+## 12. What still requires manual action
 
 These cannot be done from this workspace:
 

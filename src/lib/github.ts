@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { decryptToken, encryptToken } from "@/lib/crypto";
-import { oauthCallbackUrl, env } from "@/lib/env";
+import { githubApiBaseUrl, oauthCallbackUrl, env } from "@/lib/env";
 
 export type GithubProfile = {
   id: number;
@@ -19,7 +19,6 @@ export type GithubProfile = {
   created_at: string;
 };
 
-const GITHUB_API = "https://api.github.com";
 const USER_AGENT = "github-skin-studio";
 
 async function githubFetch<T>(
@@ -27,7 +26,7 @@ async function githubFetch<T>(
   token: string,
   init: RequestInit = {},
 ): Promise<T> {
-  const response = await fetch(`${GITHUB_API}${path}`, {
+  const response = await fetch(`${githubApiBaseUrl()}${path}`, {
     ...init,
     headers: {
       Accept: "application/vnd.github+json",

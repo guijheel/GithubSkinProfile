@@ -79,6 +79,17 @@ if (!databaseUrl) {
   }
 }
 
+/* --------------------------- test-only switches -------------------------- */
+// `E2E_STUB=1` + `GITHUB_API_BASE_URL` redirect GitHub REST calls (including the
+// user's access token) to a local stub. They exist only for `npm run test:e2e`
+// and must never reach a deployed environment.
+if (value("E2E_STUB") || value("GITHUB_API_BASE_URL")) {
+  add(
+    "error",
+    "E2E_STUB / GITHUB_API_BASE_URL are test-only and would send GitHub calls elsewhere; unset them before deploying.",
+  );
+}
+
 /* ------------------------------ migrations ------------------------------ */
 // The schema is only reproducible if the migration history is committed, and
 // `db push` cannot provide that history. The files themselves are checked here
