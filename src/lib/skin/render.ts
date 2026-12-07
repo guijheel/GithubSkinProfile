@@ -19,24 +19,18 @@ export type RenderProfile = {
   email?: string | null;
 };
 
-const README_STATS = "https://github-readme-stats.vercel.app/api";
+/**
+ * Cards are served by this app, not by third-party card services: those answer
+ * 503/402 today, so the exported images were broken. `NEXT_PUBLIC_APP_URL` must
+ * be an absolute URL, because GitHub loads the image from its own origin.
+ */
+const SITE = (process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/$/, "");
+const STATS_CARD = `${SITE}/api/stats`;
 const README_STREAK = "https://streak-stats.demolab.com";
-const README_TROPHIES = "https://github-profile-trophy.vercel.app";
-const README_ACTIVITY = "https://github-readme-activity-graph.vercel.app/graph";
 const README_TYPING = "https://readme-typing-svg.demolab.com";
 const CAPSULE = "https://capsule-render.vercel.app/api";
 const SHIELDS = "https://img.shields.io/badge";
 const VISITOR_COUNTER = "https://komarev.com/ghpvc";
-
-function statsTheme(theme: SkinTheme) {
-  return [
-    `title_color=${hex(theme.accent)}`,
-    `text_color=${hex(theme.text)}`,
-    `icon_color=${hex(theme.accent)}`,
-    `bg_color=${hex(theme.background)}`,
-    `border_color=${hex(theme.border)}`,
-  ].join("&");
-}
 
 function dividerMarkdown(config: SkinConfig) {
   switch (config.theme.divider) {
@@ -162,38 +156,14 @@ function widgetBlocks(config: SkinConfig, profile: RenderProfile) {
   const { theme, widgets } = config;
   const user = encodeURIComponent(profile.username);
 
-  if (widgets.stats.enabled && widgets.languages.enabled) {
+  if (widgets.stats.enabled) {
     blocks.push(
-      [
-        `<div align="center">`,
-        `<img height="165" src="${README_STATS}?username=${user}&show_icons=${
-          widgets.stats.showIcons
-        }&include_all_commits=${widgets.stats.includeAllCommits}&count_private=true&hide_border=true&${statsTheme(
-          theme,
-        )}" alt="GitHub stats" />`,
-        `<img height="165" src="${README_STATS}/top-langs/?username=${user}&layout=${
-          widgets.languages.layout
-        }&langs_count=${widgets.languages.count}&hide_border=true&${statsTheme(theme)}" alt="Top languages" />`,
-        `</div>`,
-      ].join("\n"),
-    );
-  } else if (widgets.stats.enabled) {
-    blocks.push(
-      `<div align="center">\n<img src="${README_STATS}?username=${user}&show_icons=${
-        widgets.stats.showIcons
-      }&include_all_commits=${widgets.stats.includeAllCommits}&count_private=true&hide_border=true&${statsTheme(
-        theme,
-      )}" alt="GitHub stats" />\n</div>`,
-    );
-  } else if (widgets.languages.enabled) {
-    blocks.push(
-      `<div align="center">\n<img src="${README_STATS}/top-langs/?username=${user}&layout=${
-        widgets.languages.layout
-      }&langs_count=${widgets.languages.count}&hide_border=true&${statsTheme(
-        theme,
-      )}" alt="Top languages" />\n</div>`,
+      `<div align="center">\n<img src="${STATS_CARD}/${user}" alt="GitHub stats card" />\n</div>`,
     );
   }
+
+  // Language cards need their own route (per-repository language collection);
+  // until it exists the block renders nothing rather than a broken image.
 
   if (widgets.streak.enabled) {
     blocks.push(
@@ -209,23 +179,8 @@ function widgetBlocks(config: SkinConfig, profile: RenderProfile) {
     );
   }
 
-  if (widgets.trophies.enabled) {
-    blocks.push(
-      `<div align="center">\n<img src="${README_TROPHIES}/?username=${user}&theme=${
-        theme.mode === "dark" ? "onedark" : "flat"
-      }&column=${widgets.trophies.columns}&margin-w=8&no-frame=true&no-bg=true" alt="GitHub trophies" />\n</div>`,
-    );
-  }
-
-  if (widgets.activity.enabled) {
-    blocks.push(
-      `<div align="center">\n<img width="100%" src="${README_ACTIVITY}?username=${user}&bg_color=${hex(
-        theme.background,
-      )}&color=${hex(theme.text)}&line=${hex(theme.accent)}&point=${hex(theme.badge)}&area=true&hide_border=true&days=${
-        widgets.activity.days
-      }" alt="Activity graph" />\n</div>`,
-    );
-  }
+  // Trophies and the activity graph relied on third-party services that now
+  // answer 402. They are omitted rather than faked; no substitute data exists.
 
   return blocks.join("\n\n");
 }
@@ -302,11 +257,11 @@ function reposBlock(
 ) {
   if (block.repos.length === 0) return "";
   const user = encodeURIComponent(profile.username);
+  // The pin card service answers 503, so a plain link replaces the image: the
+  // repository name is real data and stays clickable.
   const cards = block.repos.map(
     (repo) =>
-      `<a href="https://github.com/${user}/${encodeURIComponent(repo)}"><img src="${README_STATS}/pin/?username=${user}&repo=${encodeURIComponent(
-        repo,
-      )}&hide_border=true&${statsTheme(config.theme)}" alt="${escapeAttribute(repo)}" /></a>`,
+      `<a href="https://github.com/${user}/${encodeURIComponent(repo)}"><strong>${escapeAttribute(repo)}</strong></a>`,
   );
   return `## ${block.title || "Selected repositories"}\n\n<div align="center">\n\n${cards.join(
     "\n",
