@@ -152,7 +152,8 @@ npm run dev`}</Code>
           </li>
         </ul>
         <p className="mt-3">
-          The theme format is versioned (<code>schemaVersion: "1.1.0"</code>, 1.x accepted, 1.0.0
+          The theme format is versioned (<code>schemaVersion: &quot;1.1.0&quot;</code>, 1.x accepted,
+          1.0.0
           auto-upgraded), stable and documented in <code>THEME_FORMAT.md</code> at the repository
           root. A theme now carries a <strong>composition</strong> (hero split, poster, magazine,
           bento, terminal, HUD, timeline, sidebar, stacked bands, floating canvas) and an

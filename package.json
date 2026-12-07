@@ -12,6 +12,10 @@
     "start": "next start",
     "typecheck": "prisma generate && tsc --noEmit",
     "test": "vitest run",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "i18n:check": "node scripts/check-i18n.mjs",
     "deploy:check": "node scripts/check-deploy.mjs",
     "postinstall": "prisma generate",
@@ -49,15 +53,21 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
     "@types/node": "^22.18.0",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "autoprefixer": "^10.4.21",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.29",
+    "eslint-config-prettier": "^10.1.9",
     "postcss": "^8.5.6",
+    "prettier": "^3.10.2",
     "prisma": "^7.10.1",
     "tailwindcss": "3.4.19",
     "typescript": "^5.9.2",
+    "typescript-eslint": "^8.74.0",
     "vitest": "^3.2.7"
   }
 }

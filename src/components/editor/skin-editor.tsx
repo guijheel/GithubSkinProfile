@@ -152,7 +152,7 @@ export function SkinEditor({
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the handler only needs the latest dirty/saving/snapshot state; save() is recreated on every render and would rebind the listener each time.
   }, [dirty, saving, snapshot]);
 
   function updateIdentity(patch: Partial<SkinConfig["identity"]>) {

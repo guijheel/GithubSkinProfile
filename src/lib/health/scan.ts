@@ -499,7 +499,6 @@ export function scanRepository(input: {
   const nextApp =
     Boolean(dependenciesOf(builder)?.dependencies?.next) ||
     hasFile(builder, /^(src\/)?app\/layout\.(tsx|jsx)$/);
-  const hasTs = hasFile(builder, /\.(ts|tsx)$/);
   const sourceFiles = builder.snapshot.files.filter((file) => isSource(file.path));
   const testFiles = builder.snapshot.tree.filter((entry) =>
     /(\.|_)(test|spec)\.[a-z]+$|__tests__\//.test(entry.path),

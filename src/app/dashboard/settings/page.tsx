@@ -54,7 +54,7 @@ export default async function SettingsPage() {
             <CardContent className="space-y-4">
               <div className="flex items-center gap-4">
                 {user.avatar ? (
-                  // eslint-disable-next-line @next/next/no-img-element
+                  // eslint-disable-next-line @next/next/no-img-element -- remote README/avatar images have no intrinsic size and must not go through the image optimizer
                   <img
                     src={user.avatar}
                     alt={user.username}

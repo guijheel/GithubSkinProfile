@@ -39,7 +39,7 @@ export function Markdown({
         rehypePlugins={[rehypeRaw, [rehypeSanitize, schema], demoteReadmeH1]}
         components={{
           img: ({ node: _node, ...props }) => (
-            // eslint-disable-next-line @next/next/no-img-element
+            // eslint-disable-next-line @next/next/no-img-element -- remote README/avatar images have no intrinsic size and must not go through the image optimizer
             <img {...props} loading="lazy" alt={props.alt ?? ""} referrerPolicy="no-referrer" />
           ),
           a: ({ node: _node, ...props }) => (

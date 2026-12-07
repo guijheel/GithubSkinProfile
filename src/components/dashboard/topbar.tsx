@@ -48,7 +48,7 @@ export async function DashboardTopbar({
         <details className="relative">
           <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg border border-border py-1 pl-1 pr-2.5 transition hover:border-[#3F3F46]">
             {avatar ? (
-              // eslint-disable-next-line @next/next/no-img-element
+              // eslint-disable-next-line @next/next/no-img-element -- remote README/avatar images have no intrinsic size and must not go through the image optimizer
               <img
                 src={avatar}
                 alt={t("topbar.avatarAlt", { username })}

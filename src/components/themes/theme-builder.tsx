@@ -208,7 +208,7 @@ export function ThemeBuilder({
     } catch {
       // Ignore malformed local drafts.
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- draft recovery must run once on mount; re-running on initialDocument changes would resurrect a discarded draft.
   }, []);
 
   // Local draft backup on every change.
@@ -250,7 +250,7 @@ export function ThemeBuilder({
     return () => {
       if (autosaveTimer.current) clearTimeout(autosaveTimer.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `theme` is tracked through currentJson; adding it would reset the 1400 ms debounce on every keystroke.
   }, [currentJson, syncedJson, themeId]);
 
   async function persist(createVersion: boolean) {
@@ -402,7 +402,7 @@ export function ThemeBuilder({
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- undo/redo are recreated every render; theme and syncedJson already refresh the closure that needs them.
   }, [theme, syncedJson]);
 
   const compareTheme = compareOptions.find((option) => option.source === compareSource)?.theme;
