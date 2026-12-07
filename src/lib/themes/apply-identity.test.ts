@@ -24,21 +24,21 @@ describe("applyIdentity", () => {
 
   it("derives typography and motion from the category", () => {
     const next = applyIdentity(theme, "cyberpunk");
-    expect(next.typography.fontFamily).toBe("Rajdhani");
-    expect(next.animations.durationMs).toBe(320);
-    expect(next.animations.effects).toEqual(["glitch", "scanlines"]);
-    expect(next.animations.interactions).toEqual(["hover-glow"]);
+    expect(next.typography?.fontFamily).toBe("Rajdhani");
+    expect(next.animations?.durationMs).toBe(320);
+    expect(next.animations?.effects).toEqual(["glitch", "scanlines"]);
+    expect(next.animations?.interactions).toEqual(["hover-glow"]);
   });
 
   it("does not mutate the source theme", () => {
     applyIdentity(theme, "space");
-    expect(theme.typography.fontFamily).toBe("Inter");
-    expect(theme.animations.effects).toEqual([]);
+    expect(theme.typography?.fontFamily).toBe("Inter");
+    expect(theme.animations?.effects).toEqual([]);
   });
 
   it("preserves explicit choices when asked to", () => {
     const next = applyIdentity(theme, "space", { respectExisting: true });
-    expect(next.typography.fontFamily).toBe("Inter");
+    expect(next.typography?.fontFamily).toBe("Inter");
   });
 
   it("maps every pairing to an existing font family", () => {
