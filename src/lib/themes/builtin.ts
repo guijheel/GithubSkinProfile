@@ -1,3 +1,4 @@
+import { applyIdentity } from "@/lib/themes/apply-identity";
 import { THREE_D_THEME_SEEDS } from "@/lib/themes/three-d";
 import {
   parseThemeDocument,
@@ -1191,10 +1192,18 @@ function createThreeDThemes(): BuiltinTheme[] {
   );
 }
 
+/**
+ * Every built-in theme passes through its category identity exactly once, here,
+ * so typography and motion are coherent across the whole library without
+ * rewriting each definition. Palettes and compositions remain per theme.
+ */
 export const BUILTIN_THEMES: BuiltinTheme[] = [
   ...CORE_BUILTIN_THEMES,
   ...createThreeDThemes(),
-];
+].map((entry) => ({
+  ...entry,
+  theme: applyIdentity(entry.theme, entry.theme.category),
+}));
 
 export function getBuiltinTheme(slug: string) {
   return BUILTIN_THEMES.find((theme) => theme.slug === slug);
