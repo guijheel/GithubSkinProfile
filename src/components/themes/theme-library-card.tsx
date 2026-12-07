@@ -258,9 +258,9 @@ export function ThemeLibraryCard({
                 item.theme.colors.secondary,
                 item.theme.colors.accent,
                 item.theme.colors.text,
-              ].map((color) => (
+              ].map((color, index) => (
                 <span
-                  key={color}
+                  key={`${color}-${index}`}
                   className="size-3.5 rounded-full border border-white/10"
                   style={{ background: color }}
                 />

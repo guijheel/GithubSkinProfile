@@ -6,6 +6,43 @@
 >
 > Dernière passe d'analyse : 2026-12-07. Tous les chemins sont relatifs à la racine du dépôt.
 
+## Mise à jour fonctionnelle — 2026-12-07
+
+Cette passe décrit l'état après les chantiers M1→M5 et les ajouts « profile builder », « design tokens » et « aperçu tablette ». Elle complète les sections détaillées ci-dessous.
+
+### Ce que fait le site, domaine par domaine
+
+| Domaine | Fonctions réelles |
+| --- | --- |
+| **Public** | Landing marketing + démo live, `/docs` (9 langues), pages de thème `/theme/[slug]`, skins publics `/s/[slug]`, login GitHub, footer/legal (pas de `/privacy` ni `/terms`) |
+| **Authentification** | OAuth GitHub (state + PKCE + rate limit), token chiffré au repos (`TOKEN_ENCRYPTION_KEY`), cookie de session httpOnly, déconnexion |
+| **Dashboard** | Hub, skins, éditeur de skin, thèmes (bibliothèque, builder, mixer, import), marketplace, déploiements, audit de profil, santé de dépôt, widgets, réglages, intégration GitHub |
+| **Éditeur de skin** | Identité, thème, header, widgets, contenu ; README rendu en direct ; **profile builder** (blocs typés ordonnés, drag & drop, hide/show, duplicate), undo/redo, autosave, export `.md` ; publication GitHub avec diff + confirmation |
+| **Publication GitHub** | Lecture du README distant, diff, `expectedSha`, sauvegarde de version, création de dépôt optionnelle, rollback ; commit **direct** sur la branche par défaut (pas de PR) |
+| **Thèmes** | Bibliothèque, builder (couleurs, typo, composants, layout, animations, undo/redo, versions, comparaison A/B), mixer pondéré, import JSON/URL (anti-SSRF), export JSON/ZIP + mini-site GitHub Pages, tokens de design versionnés (`format=tokens`) |
+| **Marketplace** | Skins publics (recherche, tri récent/populaire/installs, like, install) ; thèmes communautaires (like, note 1–5, install) ; pages détail ; aucune pagination, pas de commentaires/collections/signalements |
+| **Audits** | Audit de profil (score + recommandations + snapshots/restauration), audit de santé de dépôt (scan du code : sécurité, CI, licences, deps, perf, SEO ; correctifs proposés/application, export Markdown) |
+| **Qualité / exploitation** | `/api/health`, cron de purge (sessions + audits > 90 j) protégé par `CRON_SECRET`, logs JSON, Sentry optionnel, frontières d'erreur localisées, CSP par nonce en production |
+| **Sécurité contenu** | Import de thème validé (https, taille, anti-SSRF, `<script>`/`javascript:` refusés), aperçu en iframe `sandbox=""`, CSP de site de thème `default-src 'none'` |
+
+### Formats et contrats stables
+
+- **`ThemeDocument`** (JSON, `schemaVersion` 1.1) : identité d'un thème ; exporté en JSON et ZIP (`theme.json` + `index.html` + `styles.css`).
+- **Design tokens** (`gitskin.design-tokens`, `version: 1`) : projection stable du thème (`src/lib/themes/tokens.ts`), exportable via `/api/themes/{id}/export?format=tokens`, consommable sans connaître le format du thème.
+- **`SkinConfig`** (`version: 2`) : contenu du profil ; `layout[]` = blocs typés (`header`, `about`, `tech`, `skills`, `repos`, `grid`, `widgets`, `socials`, `badges`, `banner`, `divider`, `text`, `markdown`, `visitors`, `footer`). Un skin sans `layout` est rendu dans l'ordre historique.
+- **`SkinVersion` / `ThemeVersion`** : snapshots JSON restaurables (historique des publications et des compositions).
+
+### Limites connues (à ne pas présenter comme livrées)
+
+- Sessions non hachées, `AUTH_SECRET` inutilisé, rate limit en mémoire (M6/M7).
+- Pas de modération, pas de pages légales, pas d'export/suppression RGPD (M8/M9).
+- Marketplace sans pagination, profils créateurs, commentaires, collections ni signalements.
+- Commit GitHub direct : pas de branche/PR, pas d'API Pages.
+- Pas de scène 3D/WebGL : les « univers 3D » sont du CSS généré.
+- Aucun test E2E exécuté localement (PostgreSQL absent) : preuve portée par la CI.
+
+---
+
 Statuts utilisés dans ce document :
 
 | Statut | Signification |

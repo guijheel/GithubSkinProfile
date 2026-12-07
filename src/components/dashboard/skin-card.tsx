@@ -142,9 +142,9 @@ export function SkinCard({ skin }: { skin: SkinRecord }) {
               skin.config.theme.accent,
               skin.config.theme.badge,
               skin.config.theme.background,
-            ].map((color) => (
+            ].map((color, index) => (
               <span
-                key={color}
+                key={`${color}-${index}`}
                 className="size-3 rounded-full border border-white/10"
                 style={{ background: color }}
               />

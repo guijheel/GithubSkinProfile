@@ -92,9 +92,9 @@ export function TemplateCard({ template }: { template: SkinTemplate }) {
                   template.config.theme.badge,
                   template.config.theme.background,
                   template.config.theme.text,
-                ].map((color) => (
+                ].map((color, index) => (
                   <span
-                    key={color}
+                    key={`${color}-${index}`}
                     className="size-3.5 rounded-full border border-black/40 ring-1 ring-white/10"
                     style={{ background: color }}
                   />

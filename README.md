@@ -39,11 +39,15 @@ the GitHub REST API — with a diff review, explicit confirmation and a restorab
   requires an explicit confirmation. Conflicts are detected via the README blob SHA.
 - **Version history** — the previous README is captured before every deployment and can be
   restored at any time.
+- **Profile builder** — the README is assembled from an ordered list of typed blocks (header,
+  about, tech, skills, repositories, grid, widgets, socials, badges, banner, divider, text,
+  markdown, visitors, footer). Drag to reorder, hide, duplicate, save snapshots, undo/redo, and
+  export the result as `.md`. Skins without a layout keep rendering in the legacy order.
 - **10 templates + marketplace** — publish a skin, like/install community skins, share public
   pages at `/s/<slug>`.
 - **Theme Studio** — 101 built-in themes across 18 categories, including a 50-theme CSS 3D collection, a visual + JSON theme builder with
   undo/redo and autosave, side-by-side comparison, import (JSON, ZIP, URL, GitHub repo), export
-  (JSON, ZIP, GitHub repository), favorites, version history and a public community gallery with
+  (JSON, ZIP, versioned design tokens, GitHub repository), favorites, version history and a public community gallery with
   likes, ratings and downloads. The format is documented in [`THEME_FORMAT.md`](./THEME_FORMAT.md)
   and published as JSON Schema at [`/theme.schema.json`](./public/theme.schema.json).
 - **Fifteen compositions** — every theme picks a real structure (hero split, poster, magazine,
