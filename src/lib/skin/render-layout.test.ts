@@ -92,7 +92,8 @@ describe("layout-driven README", () => {
     const readme = renderReadme(config, profile);
 
     expect(readme).toContain("TypeScript-5%2F5");
-    expect(readme).toContain("/pin/?username=octocat&repo=skin-studio");
+    expect(readme).toContain("https://github.com/octocat/skin-studio");
+    expect(readme).toContain("<strong>skin-studio</strong>");
     expect(readme).toContain("build-passing-22C55E");
     expect(readme).toContain("https://example.com/banner.png");
     expect(readme).toContain("animation=twinkling");
@@ -146,7 +147,7 @@ describe("layout-driven README", () => {
     const readme = renderReadme(unsafe, profile);
 
     expect(readme).not.toContain("http://example.com/b.png");
-    expect(readme).toContain("repo=ok");
+    expect(readme).toContain("https://github.com/octocat/ok");
     expect(readme).not.toContain("bad/repo");
   });
 

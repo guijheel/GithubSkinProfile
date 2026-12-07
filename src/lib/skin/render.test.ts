@@ -53,9 +53,9 @@ describe("renderReadme", () => {
   it("uses the GitHub username and skin colors in widget URLs", () => {
     const readme = renderReadme(config(), profile);
 
-    expect(readme).toContain("github-readme-stats.vercel.app/api?username=adadev");
-    expect(readme).toContain("title_color=7C5CFC");
-    expect(readme).toContain("bg_color=09090B");
+    expect(readme).toContain("/api/stats/adadev");
+    expect(readme).toContain("ring=7C5CFC");
+    expect(readme).toContain("background=09090B");
     expect(readme).toContain("streak-stats.demolab.com/?user=adadev");
     expect(readme).toContain("komarev.com/ghpvc/?username=adadev");
   });
