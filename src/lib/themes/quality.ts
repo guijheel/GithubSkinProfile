@@ -103,7 +103,6 @@ export function scoreTemplate(input: QualityInput): QualityReport {
   const bg = input.palette.background ?? "#0D1117";
   const text = input.palette.text ?? "#C9D1D9";
   const muted = input.palette.muted ?? "#8B949E";
-  const accent = input.palette.accent ?? "#58A6FF";
   const ratio = contrastRatio(text, bg);
   const mutedRatio = contrastRatio(muted, bg);
   const cssKb = input.css.length / 1024;
