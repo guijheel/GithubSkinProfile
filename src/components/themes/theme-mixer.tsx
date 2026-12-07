@@ -120,9 +120,9 @@ export function ThemeMixer({ bases }: { bases: MixerBase[] }) {
               >
                 <span className="flex gap-1">
                   {[palette.colors.background, palette.colors.primary, palette.colors.secondary, palette.colors.accent].map(
-                    (color) => (
+                    (color, swatchIndex) => (
                       <span
-                        key={color}
+                        key={`${color}-${swatchIndex}`}
                         className="size-3 rounded-full border border-white/10"
                         style={{ background: color }}
                       />
