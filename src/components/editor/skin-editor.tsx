@@ -14,14 +14,18 @@ import {
   Loader2,
   Palette,
   Plus,
+  Redo2,
   Save,
   Trash2,
+  Undo2,
   User,
 } from "lucide-react";
 import { toast } from "sonner";
 import { GithubPreview } from "@/components/github-preview";
 import { ApplyToGithub } from "@/components/dashboard/apply-to-github";
 import { AiGeneratorDialog } from "@/components/editor/ai-generator-dialog";
+import { ProfileBuilder } from "@/components/editor/profile-builder";
+import { useHistoryState } from "@/components/editor/use-history";
 import { ColorField, Field, PanelSection, ToggleRow } from "@/components/editor/fields";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -29,6 +33,7 @@ import { Input, Textarea } from "@/components/ui/input";
 import type { SkinConfig } from "@/lib/skin/schema";
 import { SOCIAL_PLATFORMS, THEME_PRESETS, validateSkinConfig } from "@/lib/skin/schema";
 import { TECH_CATALOG } from "@/lib/skin/catalog";
+import { effectiveLayout } from "@/lib/skin/layout";
 import { renderReadme } from "@/lib/skin/render";
 import { updateSkin } from "@/server/actions/skins";
 import { cn } from "@/lib/utils";
@@ -74,19 +79,29 @@ export function SkinEditor({
   profile,
   stats,
   autoSync = false,
+  repositories = [],
 }: {
   skin: EditorSkin;
   profile: EditorProfile;
   stats: EditorStats;
   autoSync?: boolean;
+  repositories?: { name: string }[];
 }) {
   const router = useRouter();
-  const [config, setConfig] = useState<SkinConfig>(skin.config);
+  const {
+    value: config,
+    setValue: setConfig,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+  } = useHistoryState<SkinConfig>(skin.config);
   const [name, setName] = useState(skin.name);
   const [description, setDescription] = useState(skin.description ?? "");
   const [tab, setTab] = useState<TabId>("identity");
   const [mobileView, setMobileView] = useState<"editor" | "preview">("editor");
   const [saving, setSaving] = useState(false);
+  const [autosaveStatus, setAutosaveStatus] = useState<"idle" | "saving" | "error">("idle");
   const [applySignal, setApplySignal] = useState(0);
   const [savedSnapshot, setSavedSnapshot] = useState(
     JSON.stringify({ config: skin.config, name: skin.name, description: skin.description ?? "" }),
@@ -135,6 +150,7 @@ export function SkinEditor({
       return;
     }
     setSavedSnapshot(snapshot);
+    setAutosaveStatus("idle");
     toast.success("Skin saved");
     router.refresh();
 
@@ -143,11 +159,43 @@ export function SkinEditor({
     if (autoSync) setApplySignal((value) => value + 1);
   }
 
+  // Autosave: the editor state is written after a short pause, so a closed tab
+  // no longer loses the composition. Manual save and Apply keep working.
+  async function autosave() {
+    if (!name.trim()) return;
+    const validation = validateSkinConfig(config);
+    if (!validation.success) {
+      setAutosaveStatus("error");
+      return;
+    }
+    const sent = JSON.stringify({ config, name, description });
+    setAutosaveStatus("saving");
+    const response = await updateSkin({ id: skin.id, name: name.trim(), description, config });
+    if (!response.ok) {
+      setAutosaveStatus("error");
+      return;
+    }
+    setSavedSnapshot(sent);
+    setAutosaveStatus("idle");
+  }
+
+  useEffect(() => {
+    if (!dirty || saving) return;
+    const timer = setTimeout(() => void autosave(), 1500);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one timer per edit batch; the latest state is captured by the closure.
+  }, [snapshot, dirty, saving]);
+
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
         event.preventDefault();
         if (dirty) void save();
+      }
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z") {
+        event.preventDefault();
+        if (event.shiftKey) redo();
+        else undo();
       }
     }
     window.addEventListener("keydown", onKeyDown);
@@ -177,6 +225,25 @@ export function SkinEditor({
         [key]: { ...(prev.widgets[key] as Record<string, unknown>), ...patch },
       } as SkinConfig["widgets"];
       return { ...prev, widgets: nextWidgets };
+    });
+  }
+
+  /** Keeps the legacy Markdown panel and the "markdown" block in sync. */
+  function updateCustomMarkdown(value: string) {
+    setConfig((prev) => {
+      const layout = effectiveLayout(prev);
+      const hasBlock = layout.some((block) => block.kind === "markdown");
+      const nextLayout = hasBlock
+        ? layout.map((block) =>
+            block.kind === "markdown" ? { ...block, body: value } : block,
+          )
+        : value.trim()
+          ? [
+              ...layout,
+              { id: "markdown", kind: "markdown" as const, enabled: true, body: value },
+            ]
+          : layout;
+      return { ...prev, version: 2, customMarkdown: value, layout: nextLayout };
     });
   }
 
@@ -212,13 +279,41 @@ export function SkinEditor({
               aria-label="Skin name"
               className="h-9 max-w-xs text-sm font-semibold"
             />
-            {dirty ? <span className="text-[11px] text-[#FBBF24]">Unsaved changes</span> : null}
+            {autosaveStatus === "saving" ? (
+              <span className="text-[11px] text-muted">Auto-saving…</span>
+            ) : dirty ? (
+              <span className="text-[11px] text-[#FBBF24]">
+                {autosaveStatus === "error" ? "Autosave failed" : "Unsaved changes"}
+              </span>
+            ) : null}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={undo}
+                disabled={!canUndo}
+                aria-label="Undo"
+                title="Undo (Ctrl+Z)"
+                className="grid size-9 place-items-center rounded-lg border border-border text-muted transition hover:text-foreground disabled:opacity-30"
+              >
+                <Undo2 className="size-4" />
+              </button>
+              <button
+                type="button"
+                onClick={redo}
+                disabled={!canRedo}
+                aria-label="Redo"
+                title="Redo (Ctrl+Shift+Z)"
+                className="grid size-9 place-items-center rounded-lg border border-border text-muted transition hover:text-foreground disabled:opacity-30"
+              >
+                <Redo2 className="size-4" />
+              </button>
+            </div>
             <AiGeneratorDialog
               onGenerated={(markdown) => {
-                setConfig((prev) => ({ ...prev, customMarkdown: markdown }));
+                updateCustomMarkdown(markdown);
                 setTab("content");
                 toast.success("Draft inserted into Markdown — review it before saving");
               }}
@@ -462,8 +557,8 @@ export function SkinEditor({
                             preset.colors.accent,
                             preset.colors.badge,
                             preset.colors.text,
-                          ].map((color) => (
-                            <span key={color} className="flex-1" style={{ background: color }} />
+                          ].map((color, index) => (
+                            <span key={`${color}-${index}`} className="flex-1" style={{ background: color }} />
                           ))}
                         </span>
                         <span className="mt-1.5 block truncate text-[10px] text-muted group-hover:text-foreground">
@@ -857,122 +952,21 @@ export function SkinEditor({
                   </Field>
                 </PanelSection>
 
-                <PanelSection
-                  title="Custom sections"
-                  description="Add projects, experience, talks — anything you want."
-                >
-                  <div className="space-y-3">
-                    {config.sections.map((section, index) => (
-                      <div key={section.id} className="rounded-xl border border-border p-3">
-                        <div className="flex items-center gap-2">
-                          <Input
-                            value={section.title}
-                            onChange={(event) =>
-                              setConfig((prev) => ({
-                                ...prev,
-                                sections: prev.sections.map((entry, position) =>
-                                  position === index
-                                    ? { ...entry, title: event.target.value }
-                                    : entry,
-                                ),
-                              }))
-                            }
-                            placeholder="Projects"
-                            className="h-8 text-xs"
-                            aria-label="Section title"
-                          />
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setConfig((prev) => ({
-                                ...prev,
-                                sections: prev.sections.filter(
-                                  (_, position) => position !== index,
-                                ),
-                              }))
-                            }
-                            className="grid size-8 shrink-0 place-items-center rounded-md border border-border text-muted hover:text-danger"
-                            aria-label="Remove section"
-                          >
-                            <Trash2 className="size-3.5" />
-                          </button>
-                        </div>
-                        <Textarea
-                          value={section.body}
-                          onChange={(event) =>
-                            setConfig((prev) => ({
-                              ...prev,
-                              sections: prev.sections.map((entry, position) =>
-                                position === index
-                                  ? { ...entry, body: event.target.value }
-                                  : entry,
-                              ),
-                            }))
-                          }
-                          placeholder="Markdown content…"
-                          rows={3}
-                          className="mt-2 text-xs"
-                          aria-label="Section body"
-                        />
-                        <label className="mt-2 flex items-center gap-2 text-[11px] text-muted">
-                          <input
-                            type="checkbox"
-                            checked={section.enabled}
-                            onChange={(event) =>
-                              setConfig((prev) => ({
-                                ...prev,
-                                sections: prev.sections.map((entry, position) =>
-                                  position === index
-                                    ? { ...entry, enabled: event.target.checked }
-                                    : entry,
-                                ),
-                              }))
-                            }
-                            className="accent-[#7C5CFC]"
-                          />
-                          Visible
-                        </label>
-                      </div>
-                    ))}
-                    {config.sections.length < 12 && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() =>
-                          setConfig((prev) => ({
-                            ...prev,
-                            sections: [
-                              ...prev.sections,
-                              {
-                                id: `section-${Date.now()}`,
-                                title: "Projects",
-                                body: "",
-                                enabled: true,
-                              },
-                            ],
-                          }))
-                        }
-                      >
-                        <Plus /> Add section
-                      </Button>
-                    )}
-                  </div>
-                </PanelSection>
+                <ProfileBuilder
+                  skinId={skin.id}
+                  config={config}
+                  onChange={setConfig}
+                  readme={readme}
+                  repositories={repositories}
+                />
 
                 <PanelSection title="Custom Markdown" description="Appended at the end of the README.">
                   <div className="flex justify-end">
-                    <AiGeneratorDialog
-                      onGenerated={(markdown) =>
-                        setConfig((prev) => ({ ...prev, customMarkdown: markdown }))
-                      }
-                    />
+                    <AiGeneratorDialog onGenerated={updateCustomMarkdown} />
                   </div>
                   <Textarea
                     value={config.customMarkdown}
-                    onChange={(event) =>
-                      setConfig((prev) => ({ ...prev, customMarkdown: event.target.value }))
-                    }
+                    onChange={(event) => updateCustomMarkdown(event.target.value)}
                     rows={10}
                     maxLength={20000}
                     className="font-mono text-xs"

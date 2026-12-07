@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { logger } from "@/lib/logger";
 import { defaultSkinConfig, parseSkinConfig, skinConfigSchema } from "@/lib/skin/schema";
+import { renderReadme } from "@/lib/skin/render";
 import { getTemplate } from "@/lib/skin/templates";
 import { randomToken } from "@/lib/crypto";
 import type { Prisma } from "@/generated/prisma/client";
@@ -283,5 +284,130 @@ export async function installSkin(skinId: string): Promise<ActionResult<{ id: st
     return { ok: true, data: { id: copy.id } };
   } catch {
     return { ok: false, error: "Could not install the skin." };
+  }
+}
+
+const snapshotSchema = z.object({
+  id: z.string().trim().min(1),
+  message: z.string().trim().max(120).optional(),
+});
+
+/**
+ * Stores the current configuration (and the README it renders) as a restorable
+ * version. Snapshots are content versions: publishing to GitHub keeps its own
+ * deployment history.
+ */
+export async function saveSkinSnapshot(
+  input: unknown,
+): Promise<ActionResult<{ version: number }>> {
+  try {
+    const user = await requireUser();
+    const parsed = snapshotSchema.safeParse(input);
+    if (!parsed.success) return { ok: false, error: "Invalid snapshot request." };
+
+    const skin = await db.skin.findFirst({
+      where: { id: parsed.data.id, userId: user.id },
+      select: { id: true, configuration: true },
+    });
+    if (!skin) return { ok: false, error: "Skin not found." };
+
+    const account = await db.user.findUnique({
+      where: { id: user.id },
+      select: {
+        username: true,
+        name: true,
+        avatar: true,
+        bio: true,
+        location: true,
+        blog: true,
+        email: true,
+      },
+    });
+    if (!account) return { ok: false, error: "Skin not found." };
+
+    const config = parseSkinConfig(skin.configuration);
+    const last = await db.skinVersion.findFirst({
+      where: { skinId: skin.id },
+      orderBy: { version: "desc" },
+      select: { version: true },
+    });
+
+    const version = (last?.version ?? 0) + 1;
+    await db.skinVersion.create({
+      data: {
+        skinId: skin.id,
+        userId: user.id,
+        version,
+        content: renderReadme(config, account),
+        config: config as unknown as Prisma.InputJsonValue,
+        message: parsed.data.message || null,
+      },
+    });
+
+    revalidatePath(`/dashboard/editor/${skin.id}`);
+    return { ok: true, data: { version } };
+  } catch (error) {
+    logger.error("skin.snapshot_failed", { error });
+    return { ok: false, error: "Could not save this version." };
+  }
+}
+
+export async function listSkinSnapshots(skinId: string): Promise<
+  ActionResult<{ id: string; version: number; message: string | null; createdAt: string }[]>
+> {
+  try {
+    const user = await requireUser();
+    const rows = await db.skinVersion.findMany({
+      where: { skinId, userId: user.id },
+      orderBy: { version: "desc" },
+      take: 20,
+      select: { id: true, version: true, message: true, createdAt: true },
+    });
+    return {
+      ok: true,
+      data: rows.map((row) => ({
+        id: row.id,
+        version: row.version,
+        message: row.message,
+        createdAt: row.createdAt.toISOString(),
+      })),
+    };
+  } catch {
+    return { ok: false, error: "Could not load the version history." };
+  }
+}
+
+/** Restores a snapshot's content into the skin (identity, blocks, theme). */
+export async function restoreSkinSnapshot(
+  versionId: string,
+): Promise<ActionResult<{ config: ReturnType<typeof parseSkinConfig> }>> {
+  try {
+    const user = await requireUser();
+    const snapshot = await db.skinVersion.findFirst({
+      where: { id: versionId, userId: user.id },
+      select: { skinId: true, config: true },
+    });
+    if (!snapshot?.config) return { ok: false, error: "Version not found." };
+
+    const skin = await db.skin.findFirst({
+      where: { id: snapshot.skinId, userId: user.id },
+      select: { id: true },
+    });
+    if (!skin) return { ok: false, error: "Version not found." };
+
+    const config = parseSkinConfig(snapshot.config);
+    await db.skin.update({
+      where: { id: skin.id },
+      data: {
+        configuration: config as unknown as Prisma.InputJsonValue,
+        colors: config.theme as unknown as Prisma.InputJsonValue,
+      },
+    });
+
+    revalidatePath(`/dashboard/editor/${skin.id}`);
+    return { ok: true, data: { config } };
+  } catch (error) {
+    logger.error("skin.restore_snapshot_failed", { error });
+    return { ok: false, error: "Could not restore this version." };
   }
 }

@@ -1,7 +1,9 @@
 import { hex } from "@/lib/utils";
 import { techById } from "@/lib/skin/catalog";
+import { effectiveLayout } from "@/lib/skin/layout";
 import {
   SOCIAL_PLATFORMS,
+  type ProfileBlock,
   type SkinConfig,
   type SkinTheme,
   type SocialLink,
@@ -59,7 +61,11 @@ function socialBadge(link: SocialLink, theme: SkinTheme) {
   return `<a href="${encodeURI(link.url)}" target="_blank" rel="noreferrer"><img src="${src}" alt="${platform.label}" /></a>`;
 }
 
-function headerBlock(config: SkinConfig, profile: RenderProfile) {
+function headerBlock(
+  config: SkinConfig,
+  profile: RenderProfile,
+  includeSocials = true,
+) {
   const displayName = config.identity.displayName || profile.name || profile.username;
   const lines: string[] = [];
   const align = `align="center"`;
@@ -114,9 +120,10 @@ function headerBlock(config: SkinConfig, profile: RenderProfile) {
     lines.push(meta.join(" &nbsp;·&nbsp; "));
   }
 
-  const socials = config.widgets.socialBadges.enabled
-    ? config.identity.socials.filter((link) => link.url.trim().length > 0)
-    : [];
+  const socials =
+    includeSocials && config.widgets.socialBadges.enabled
+      ? config.identity.socials.filter((link) => link.url.trim().length > 0)
+      : [];
   if (socials.length) {
     lines.push("");
     lines.push(socials.map((link) => socialBadge(link, config.theme)).join(" "));
@@ -128,7 +135,8 @@ function headerBlock(config: SkinConfig, profile: RenderProfile) {
 }
 
 function aboutBlock(config: SkinConfig, profile: RenderProfile) {
-  if (!config.about.enabled) return "";
+  // Visibility is owned by the layout block; this keeps the legacy editor
+  // toggle working through defaultLayout().
   const body = config.about.body.trim() || config.identity.bio.trim() || profile.bio || "";
   if (!body) return "";
   return `## ${config.about.title || "About me"}\n\n${body}`;
@@ -222,49 +230,242 @@ function widgetBlocks(config: SkinConfig, profile: RenderProfile) {
   return blocks.join("\n\n");
 }
 
-/** Builds the final README.md string published to GitHub. */
-export function renderReadme(config: SkinConfig, profile: RenderProfile): string {
-  const parts: string[] = [];
-  const divider = dividerMarkdown(config);
-
-  parts.push(headerBlock(config, profile));
-
-  const about = aboutBlock(config, profile);
-  if (about) parts.push(about);
-
-  const tech = techStackBlock(config);
-  if (tech) parts.push(tech);
-
-  const widgets = widgetBlocks(config, profile);
-  if (widgets) parts.push(widgets);
-
-  for (const section of config.sections) {
-    if (!section.enabled) continue;
-    if (!section.title.trim() && !section.body.trim()) continue;
-    parts.push(`## ${section.title || "Section"}\n\n${section.body.trim()}`);
-  }
-
-  if (config.customMarkdown.trim()) {
-    parts.push(config.customMarkdown.trim());
-  }
-
-  if (config.widgets.visitors.enabled) {
-    const label = encodeURIComponent(config.widgets.visitors.label || "Profile views");
-    parts.push(
-      `<div align="center">\n<img src="${VISITOR_COUNTER}/?username=${encodeURIComponent(
-        profile.username,
-      )}&label=${label}&color=${hex(themeAccent(config))}&style=flat-square" alt="Profile views" />\n</div>`,
-    );
-  }
-
-  if (config.footer.enabled) {
-    const text = config.footer.text || "Designed with GitHub Skin Studio";
-    parts.push(`<div align="center"><sub>${text}</sub></div>`);
-  }
-
-  return parts.filter(Boolean).join(`\n\n${divider}\n\n`).replace(/\n{4,}/g, "\n\n\n");
+function escapeAttribute(value: string) {
+  return value.replace(/[&<>"']/g, (character) => {
+    switch (character) {
+      case "&":
+        return "&amp;";
+      case "<":
+        return "&lt;";
+      case ">":
+        return "&gt;";
+      case '"':
+        return "&quot;";
+      default:
+        return "&#39;";
+    }
+  });
 }
 
-function themeAccent(config: SkinConfig) {
-  return config.theme.accent;
+/** Absolute https URL, or "" when the value cannot be trusted. */
+function safeImageUrl(value: string) {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.username || url.password) return "";
+    return escapeAttribute(url.href);
+  } catch {
+    return "";
+  }
+}
+
+function shieldPath(value: string) {
+  return encodeURIComponent(value.replace(/-/g, "--").replace(/ /g, "_"));
+}
+
+function socialsBlock(config: SkinConfig) {
+  if (!config.widgets.socialBadges.enabled) return "";
+  const links = config.identity.socials.filter((link) => link.url.trim().length > 0);
+  if (links.length === 0) return "";
+  return `<div align="center">\n\n${links
+    .map((link) => socialBadge(link, config.theme))
+    .join(" ")}\n\n</div>`;
+}
+
+function textBlock(block: Extract<ProfileBlock, { kind: "text" }>) {
+  if (!block.title.trim() && !block.body.trim()) return "";
+  return `## ${block.title || "Section"}\n\n${block.body.trim()}`;
+}
+
+function skillsBlock(
+  config: SkinConfig,
+  block: Extract<ProfileBlock, { kind: "skills" }>,
+) {
+  const items = block.items.filter((item) => item.name.trim().length > 0);
+  if (items.length === 0) return "";
+  const color = hex(config.theme.badge);
+  const badges = items.map((item) =>
+    block.mode === "tags"
+      ? `<img src="${SHIELDS}/${shieldPath(item.name)}-${color}?style=flat-square" alt="${escapeAttribute(
+          item.name,
+        )}" />`
+      : `<img src="${SHIELDS}/${shieldPath(item.name)}-${item.level}%2F5-${color}?style=flat-square&logoColor=white" alt="${escapeAttribute(
+          item.name,
+        )} ${item.level}/5" />`,
+  );
+  return `## ${block.title || "Skills"}\n\n<div align="center">\n\n${badges.join(" ")}\n\n</div>`;
+}
+
+function reposBlock(
+  config: SkinConfig,
+  block: Extract<ProfileBlock, { kind: "repos" }>,
+  profile: RenderProfile,
+) {
+  if (block.repos.length === 0) return "";
+  const user = encodeURIComponent(profile.username);
+  const cards = block.repos.map(
+    (repo) =>
+      `<a href="https://github.com/${user}/${encodeURIComponent(repo)}"><img src="${README_STATS}/pin/?username=${user}&repo=${encodeURIComponent(
+        repo,
+      )}&hide_border=true&${statsTheme(config.theme)}" alt="${escapeAttribute(repo)}" /></a>`,
+  );
+  return `## ${block.title || "Selected repositories"}\n\n<div align="center">\n\n${cards.join(
+    "\n",
+  )}\n\n</div>`;
+}
+
+function badgesBlock(block: Extract<ProfileBlock, { kind: "badges" }>) {
+  const items = block.items.filter((item) => item.label.trim().length > 0);
+  if (items.length === 0) return "";
+  const badges = items.map((item) => {
+    const message = item.message.trim() ? `-${shieldPath(item.message)}` : "";
+    return `<img src="${SHIELDS}/${shieldPath(item.label)}${message}-${item.color}?style=flat-square" alt="${escapeAttribute(
+      item.label,
+    )}" />`;
+  });
+  return `## ${block.title || "Badges"}\n\n<div align="center">\n\n${badges.join(" ")}\n\n</div>`;
+}
+
+function bannerBlock(block: Extract<ProfileBlock, { kind: "banner" }>) {
+  const url = safeImageUrl(block.url);
+  if (!url) return "";
+  return `<div align="center">\n<img src="${url}" width="100%" height="${
+    block.height
+  }" alt="${escapeAttribute(block.alt || "Banner")}" style="object-fit:cover" />\n</div>`;
+}
+
+function gridBlock(block: Extract<ProfileBlock, { kind: "grid" }>) {
+  const tiles = block.tiles.filter((tile) => tile.image || tile.title);
+  if (tiles.length === 0) return "";
+  const cells = (row: typeof tiles) => {
+    const rendered = row.map((tile) => {
+      const image = safeImageUrl(tile.image);
+      const href = safeImageUrl(tile.href);
+      const inner = [
+        image
+          ? `<img src="${image}" width="100%" alt="${escapeAttribute(tile.title || "")}" />`
+          : "",
+        tile.title ? `<sub><strong>${escapeAttribute(tile.title)}</strong></sub>` : "",
+      ]
+        .filter(Boolean)
+        .join("<br />");
+      return `<td align="center">${href ? `<a href="${href}">${inner}</a>` : inner}</td>`;
+    });
+    while (rendered.length < block.columns) rendered.push("<td></td>");
+    return `<tr>\n${rendered.join("\n")}\n</tr>`;
+  };
+
+  const rows: string[] = [];
+  for (let index = 0; index < tiles.length; index += block.columns) {
+    rows.push(cells(tiles.slice(index, index + block.columns)));
+  }
+
+  return `## ${block.title || "Projects"}\n\n<table>\n${rows.join("\n")}\n</table>`;
+}
+
+function layoutDivider(block: Extract<ProfileBlock, { kind: "divider" }>, colors: SkinTheme) {
+  switch (block.variant) {
+    case "line":
+      return "---";
+    case "dots":
+      return `<div align="center">• • •</div>`;
+    case "animated":
+      return `<img src="${CAPSULE}?type=rect&color=0:${hex(colors.accent)},100:${hex(
+        colors.text,
+      )}&height=2&animation=twinkling" width="100%" height="2" alt="" />`;
+    default:
+      return `<img src="${CAPSULE}?type=rect&color=0:${hex(colors.accent)},100:${hex(
+        colors.text,
+      )}&height=2" width="100%" height="2" alt="" />`;
+  }
+}
+
+function visitorsBlock(config: SkinConfig, profile: RenderProfile) {
+  const label = encodeURIComponent(config.widgets.visitors.label || "Profile views");
+  return `<div align="center">\n<img src="${VISITOR_COUNTER}/?username=${encodeURIComponent(
+    profile.username,
+  )}&label=${label}&color=${hex(config.theme.accent)}&style=flat-square" alt="Profile views" />\n</div>`;
+}
+
+function footerBlock(config: SkinConfig) {
+  const text = config.footer.text || "Designed with GitHub Skin Studio";
+  return `<div align="center"><sub>${text}</sub></div>`;
+}
+
+/**
+ * Builds the final README.md string published to GitHub.
+ *
+ * The layout drives the order, each block owns its content and the theme only
+ * provides colours: editing a theme never rewrites the profile content.
+ */
+export function renderReadme(config: SkinConfig, profile: RenderProfile): string {
+  const layout = effectiveLayout(config);
+  const hasSocialsBlock = layout.some((block) => block.enabled && block.kind === "socials");
+  const divider = dividerMarkdown(config);
+
+  const parts: { html: string; isDivider: boolean }[] = [];
+
+  for (const block of layout) {
+    if (!block.enabled) continue;
+    let html = "";
+    switch (block.kind) {
+      case "header":
+        html = headerBlock(config, profile, !hasSocialsBlock);
+        break;
+      case "about":
+        html = aboutBlock(config, profile);
+        break;
+      case "tech":
+        html = techStackBlock(config);
+        break;
+      case "widgets":
+        html = widgetBlocks(config, profile);
+        break;
+      case "socials":
+        html = socialsBlock(config);
+        break;
+      case "visitors":
+        html = visitorsBlock(config, profile);
+        break;
+      case "footer":
+        html = footerBlock(config);
+        break;
+      case "text":
+        html = textBlock(block);
+        break;
+      case "markdown":
+        html = block.body.trim();
+        break;
+      case "skills":
+        html = skillsBlock(config, block);
+        break;
+      case "repos":
+        html = reposBlock(config, block, profile);
+        break;
+      case "grid":
+        html = gridBlock(block);
+        break;
+      case "badges":
+        html = badgesBlock(block);
+        break;
+      case "banner":
+        html = bannerBlock(block);
+        break;
+      case "divider":
+        html = layoutDivider(block, config.theme);
+        break;
+    }
+    if (html.trim()) parts.push({ html: html.trim(), isDivider: block.kind === "divider" });
+  }
+
+  const joined: string[] = [];
+  parts.forEach((part, index) => {
+    const previous = parts[index - 1];
+    if (index > 0 && !part.isDivider && !previous?.isDivider) joined.push(divider);
+    joined.push(part.html);
+  });
+
+  return joined
+    .filter(Boolean)
+    .join("\n\n")
+    .replace(/\n{4,}/g, "\n\n\n");
 }

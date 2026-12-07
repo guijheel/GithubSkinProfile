@@ -12,8 +12,13 @@ import { cn } from "@/lib/utils";
  */
 const schema = {
   ...defaultSchema,
+  // GitHub renders layout tables in profile READMEs; keep the preview faithful.
+  tagNames: [...new Set([...(defaultSchema.tagNames ?? []), "table", "thead", "tbody", "tr", "td", "th"])],
   attributes: {
     ...defaultSchema.attributes,
+    table: ["align", "width", "border", "cellpadding", "cellspacing"],
+    td: ["align", "valign", "width", "colspan", "rowspan"],
+    th: ["align", "valign", "width", "colspan", "rowspan"],
     img: [...(defaultSchema.attributes?.img ?? []), "width", "height", "align"],
     div: [...(defaultSchema.attributes?.div ?? []), ["align", "center", "left", "right"]],
     p: [...(defaultSchema.attributes?.p ?? []), ["align", "center", "left", "right"]],
