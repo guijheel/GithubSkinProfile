@@ -115,8 +115,8 @@ describe("README generation from audit data", () => {
 
   it("adds the stats widgets for the futuristic style", () => {
     const generated = generateReadme(source, "futuristic-developer");
-    expect(generated.markdown).toContain("github-readme-stats");
-    expect(generated.markdown).toContain("github-profile-trophy");
+    expect(generated.markdown).toContain("/api/stats/");
+    expect(generated.markdown).not.toContain("github-profile-trophy");
   });
 
   it("reports missing project descriptions instead of writing one", () => {
