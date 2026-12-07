@@ -8,6 +8,7 @@ import { requireUser } from "@/lib/session";
 import { parseSkinConfig } from "@/lib/skin/schema";
 import { renderReadme } from "@/lib/skin/render";
 import { diffStats, type DiffStats } from "@/lib/diff";
+import { logger } from "@/lib/logger";
 import { rateLimit } from "@/lib/rate-limit";
 import {
   GithubApiError,
@@ -84,7 +85,7 @@ export async function prepareDeployment(
       },
     };
   } catch (error) {
-    console.error("[prepareDeployment]", error);
+    logger.error("deployment.prepare_failed", { error });
     if (error instanceof GithubApiError) return { ok: false, error: error.message };
     return { ok: false, error: "Could not prepare the deployment." };
   }
@@ -259,7 +260,7 @@ export async function applyDeployment(input: unknown): Promise<ActionResult<Appl
       })
       .catch(() => undefined);
 
-    console.error("[applyDeployment]", error);
+    logger.error("deployment.apply_failed", { error });
     return { ok: false, error: message };
   }
 }

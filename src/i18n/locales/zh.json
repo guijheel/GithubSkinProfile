@@ -165,7 +165,7 @@
     "title": "登录 GitSkin",
     "subtitle": "连接 GitHub 账户以获取资料、设计皮肤并发布 README。",
     "setupRequired": "需要配置",
-    "missingEnv": "缺少环境变量：{{vars}}。请添加到 .env，然后运行 npm run db:push。",
+    "missingEnv": "缺少环境变量：{{vars}}。请添加到 .env，然后运行 npm run db:deploy。",
     "continueWithGithub": "使用 GitHub 继续",
     "passwordNote": "我们绝不会查看或保存你的 GitHub 密码。",
     "scopesNote": "权限：仅 read:user、user:email、public_repo。",
@@ -363,5 +363,13 @@
       "primary": "免费开始",
       "secondary": "阅读文档"
     }
+  },
+  "error": {
+    "title": "出现问题",
+    "dashboardTitle": "仪表板无法加载",
+    "description": "页面无法显示。你的数据未被修改，也没有向 GitHub 发布任何内容。",
+    "retry": "重试",
+    "home": "返回首页",
+    "digest": "错误编号：{{digest}}"
   }
 }

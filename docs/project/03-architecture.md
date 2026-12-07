@@ -265,6 +265,6 @@ sequenceDiagram
 ## Points d’attention structurels factuels
 
 - `src/generated/prisma` est produit par `prisma generate` et ignoré par Git ; il ne doit pas être édité.
-- Il n’existe pas de dossier `prisma/migrations` : le schéma est appliqué par `db push`.
+- Le schéma est versionné dans `prisma/migrations` et appliqué par `npm run db:deploy` (ou `db:migrate` en développement).
 - Le README mentionne une cible GitHub Pages, mais seule la démo statique d’un thème (`site/` dans le ZIP) est réellement exportable sans serveur.
 - La landing et certains libellés du dashboard sont en anglais codé en dur, tandis que les écrans authentifiés utilisent i18next ; la coexistence est visible dans `src/app/page.tsx` et `src/app/dashboard/*`.

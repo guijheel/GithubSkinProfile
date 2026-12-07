@@ -125,7 +125,7 @@ export function ThemePreview({
 
       <div className={cn("p-4 sm:p-5", compact && "p-3 sm:p-4")}>
         <div className="flex items-start gap-3">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- remote README/avatar images have no intrinsic size and must not go through the image optimizer */}
           <img
             src={profile.avatar}
             alt=""

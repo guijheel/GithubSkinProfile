@@ -39,11 +39,15 @@ the GitHub REST API — with a diff review, explicit confirmation and a restorab
   requires an explicit confirmation. Conflicts are detected via the README blob SHA.
 - **Version history** — the previous README is captured before every deployment and can be
   restored at any time.
+- **Profile builder** — the README is assembled from an ordered list of typed blocks (header,
+  about, tech, skills, repositories, grid, widgets, socials, badges, banner, divider, text,
+  markdown, visitors, footer). Drag to reorder, hide, duplicate, save snapshots, undo/redo, and
+  export the result as `.md`. Skins without a layout keep rendering in the legacy order.
 - **10 templates + marketplace** — publish a skin, like/install community skins, share public
   pages at `/s/<slug>`.
 - **Theme Studio** — 101 built-in themes across 18 categories, including a 50-theme CSS 3D collection, a visual + JSON theme builder with
   undo/redo and autosave, side-by-side comparison, import (JSON, ZIP, URL, GitHub repo), export
-  (JSON, ZIP, GitHub repository), favorites, version history and a public community gallery with
+  (JSON, ZIP, versioned design tokens, GitHub repository), favorites, version history and a public community gallery with
   likes, ratings and downloads. The format is documented in [`THEME_FORMAT.md`](./THEME_FORMAT.md)
   and published as JSON Schema at [`/theme.schema.json`](./public/theme.schema.json).
 - **Fifteen compositions** — every theme picks a real structure (hero split, poster, magazine,
@@ -127,7 +131,7 @@ ZAI_MODEL="glm-4.6"
 ### 5. Create the schema and run
 
 ```bash
-npm run db:push
+npm run db:deploy   # applies the versioned migrations in prisma/migrations
 npm run dev
 ```
 
@@ -227,8 +231,9 @@ Short version:
 1. Commit and push `main`; Vercel only deploys pushed commits.
 2. Set all environment variables in the hosting dashboard, starting with
    `APP_URL=https://your-domain.com`.
-3. Run `npm run db:push` against the production database (there are no
-   migration files yet).
+3. Run `npm run db:deploy` against the production database. The schema is
+   versioned in `prisma/migrations`; a database created by an older release
+   (with `db push`) must be baselined once — see `DEPLOYMENT.md` §8.
 4. Set the GitHub OAuth callback URL to
    `https://your-domain.com/api/auth/github/callback` and keep `APP_URL` equal to
    the canonical host.

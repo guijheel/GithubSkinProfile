@@ -139,7 +139,7 @@ export default async function OverviewPage() {
             <CardContent>
               <div className="mb-4 flex flex-wrap items-center gap-4 rounded-xl border border-border bg-surface/60 p-4">
                 {user.avatar ? (
-                  // eslint-disable-next-line @next/next/no-img-element
+                  // eslint-disable-next-line @next/next/no-img-element -- remote README/avatar images have no intrinsic size and must not go through the image optimizer
                   <img
                     src={user.avatar}
                     alt={user.username}

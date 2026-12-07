@@ -166,7 +166,7 @@
     "title": "Inicia sesión en GitSkin",
     "subtitle": "Conecta tu cuenta de GitHub para obtener tu perfil, diseñar skins y publicar tu README.",
     "setupRequired": "Configuración necesaria",
-    "missingEnv": "Faltan variables de entorno: {{vars}}. Añádelas a .env y ejecuta npm run db:push.",
+    "missingEnv": "Faltan variables de entorno: {{vars}}. Añádelas a .env y ejecuta npm run db:deploy.",
     "continueWithGithub": "Continuar con GitHub",
     "passwordNote": "Nunca vemos ni guardamos tu contraseña de GitHub.",
     "scopesNote": "Permisos: solo read:user, user:email y public_repo.",
@@ -364,5 +364,13 @@
       "primary": "Empezar gratis",
       "secondary": "Leer la documentación"
     }
+  },
+  "error": {
+    "title": "Algo salió mal",
+    "dashboardTitle": "No se pudo cargar el panel",
+    "description": "La página no se pudo mostrar. Tus datos no se modificaron y no se publicó nada en GitHub.",
+    "retry": "Reintentar",
+    "home": "Volver al inicio",
+    "digest": "Referencia del error: {{digest}}"
   }
 }

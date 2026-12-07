@@ -96,6 +96,7 @@ export const widgetsSchema = z.object({
   socialBadges: z.object({ enabled: z.boolean().default(true) }).default({}),
 });
 
+/** Legacy free-text section, still accepted and migrated into a "text" block. */
 export const sectionSchema = z.object({
   id: z.string().trim().min(1).max(60),
   title: z.string().trim().max(100).default(""),
@@ -103,8 +104,125 @@ export const sectionSchema = z.object({
   enabled: z.boolean().default(true),
 });
 
+const blockId = z.string().trim().min(1).max(60);
+const blockBase = { id: blockId, enabled: z.boolean().default(true) };
+const blockTitle = z.string().trim().max(100).default("");
+
+/** https URL without credentials, accepted for banners. */
+export function isSafeHttpsUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
+const httpsUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .refine(isSafeHttpsUrl, "Banner URLs must be https and must not embed credentials");
+
+export const skillSchema = z.object({
+  name: z.string().trim().min(1).max(40),
+  level: z.number().int().min(1).max(5).default(3),
+});
+
+export const badgeSchema = z.object({
+  label: z.string().trim().min(1).max(40),
+  message: z.string().trim().max(40).default(""),
+  color: z
+    .string()
+    .trim()
+    .regex(/^[0-9a-fA-F]{3,8}$/, "Use a 3 or 6 digit hex color without #")
+    .default("7C5CFC"),
+});
+
+/**
+ * One visual block of the README. Content lives in the block itself; colours
+ * come from the skin theme at render time, so editing a theme never rewrites
+ * the profile content.
+ */
+export const profileBlockSchema = z.discriminatedUnion("kind", [
+  z.object({ ...blockBase, kind: z.literal("header") }),
+  z.object({ ...blockBase, kind: z.literal("about") }),
+  z.object({ ...blockBase, kind: z.literal("tech") }),
+  z.object({ ...blockBase, kind: z.literal("socials") }),
+  z.object({ ...blockBase, kind: z.literal("widgets") }),
+  z.object({ ...blockBase, kind: z.literal("visitors") }),
+  z.object({ ...blockBase, kind: z.literal("footer") }),
+  z.object({
+    ...blockBase,
+    kind: z.literal("text"),
+    title: blockTitle,
+    body: z.string().max(5000).default(""),
+  }),
+  z.object({
+    ...blockBase,
+    kind: z.literal("markdown"),
+    body: z.string().max(20000).default(""),
+  }),
+  z.object({
+    ...blockBase,
+    kind: z.literal("skills"),
+    title: blockTitle,
+    // badges = name + level badge, tags = compact chips (AIFolio style).
+    mode: z.enum(["badges", "tags"]).default("badges"),
+    items: z.array(skillSchema).max(20).default([]),
+  }),
+  z.object({
+    ...blockBase,
+    kind: z.literal("grid"),
+    title: blockTitle,
+    columns: z.union([z.literal(2), z.literal(3)]).default(2),
+    tiles: z
+      .array(
+        z.object({
+          image: httpsUrl.or(z.literal("")).catch("").default(""),
+          title: z.string().trim().max(60).default(""),
+          href: httpsUrl.or(z.literal("")).catch("").default(""),
+        }),
+      )
+      .max(6)
+      .default([]),
+  }),
+  z.object({
+    ...blockBase,
+    kind: z.literal("repos"),
+    title: blockTitle,
+    // Unsafe names are dropped instead of invalidating the whole profile.
+    repos: z
+      .array(z.string().trim())
+      .max(20)
+      .transform((names) =>
+        names.filter((name) => /^[\w.-]{1,100}$/.test(name)).slice(0, 6),
+      )
+      .default([]),
+  }),
+  z.object({
+    ...blockBase,
+    kind: z.literal("badges"),
+    title: blockTitle,
+    items: z.array(badgeSchema).max(10).default([]),
+  }),
+  z.object({
+    ...blockBase,
+    kind: z.literal("banner"),
+    // An invalid URL clears the block instead of resetting the whole profile.
+    url: httpsUrl.or(z.literal("")).catch("").default(""),
+    alt: z.string().trim().max(80).default(""),
+    height: z.number().int().min(40).max(300).default(160),
+  }),
+  z.object({
+    ...blockBase,
+    kind: z.literal("divider"),
+    variant: z.enum(["line", "dots", "gradient", "animated"]).default("gradient"),
+  }),
+]);
+
 export const skinConfigSchema = z.object({
-  version: z.number().int().default(1),
+  version: z.number().int().default(2),
   identity: identitySchema,
   theme: themeSchema,
   header: headerSchema,
@@ -118,6 +236,9 @@ export const skinConfigSchema = z.object({
   widgets: widgetsSchema,
   techStack: z.array(z.string().trim().max(60)).max(40).default([]),
   sections: z.array(sectionSchema).max(12).default([]),
+  // Ordered composition of the README. Empty means "legacy fixed layout",
+  // see effectiveLayout() in src/lib/skin/layout.ts.
+  layout: z.array(profileBlockSchema).max(30).catch([]).default([]),
   footer: z
     .object({
       enabled: z.boolean().default(true),
@@ -130,10 +251,12 @@ export const skinConfigSchema = z.object({
 export type SkinConfig = z.infer<typeof skinConfigSchema>;
 export type SkinTheme = z.infer<typeof themeSchema>;
 export type SkinSection = z.infer<typeof sectionSchema>;
+export type ProfileBlock = z.infer<typeof profileBlockSchema>;
+export type ProfileBlockKind = ProfileBlock["kind"];
 export type SocialLink = z.infer<typeof socialSchema>;
 
 export const defaultSkinConfig: SkinConfig = {
-  version: 1,
+  version: 2,
   identity: {
     displayName: "",
     headline: "",
@@ -177,6 +300,7 @@ export const defaultSkinConfig: SkinConfig = {
   },
   techStack: [],
   sections: [],
+  layout: [],
   footer: {
     enabled: true,
     text: "",

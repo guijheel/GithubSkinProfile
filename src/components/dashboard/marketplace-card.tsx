@@ -84,7 +84,7 @@ export function MarketplaceCard({ skin }: { skin: MarketplaceSkin }) {
             </Link>
             <p className="mt-1 flex items-center gap-1.5 text-[11px] text-muted">
               {skin.author.avatar ? (
-                // eslint-disable-next-line @next/next/no-img-element
+                // eslint-disable-next-line @next/next/no-img-element -- remote README/avatar images have no intrinsic size and must not go through the image optimizer
                 <img
                   src={skin.author.avatar}
                   alt=""

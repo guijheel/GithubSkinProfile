@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Monitor, Smartphone } from "lucide-react";
+import { Monitor, Smartphone, Tablet } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -17,7 +17,7 @@ export function ThemeSitePreview({
   label: string;
   className?: string;
 }) {
-  const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
+  const [device, setDevice] = useState<"desktop" | "tablet" | "mobile">("desktop");
   const [reloadKey, setReloadKey] = useState(0);
 
   return (
@@ -44,6 +44,20 @@ export function ThemeSitePreview({
           <button
             type="button"
             onClick={() => {
+              setDevice("tablet");
+              setReloadKey((key) => key + 1);
+            }}
+            aria-pressed={device === "tablet"}
+            className={cn(
+              "inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] transition",
+              device === "tablet" ? "bg-white/[0.08] text-foreground" : "text-muted hover:text-foreground",
+            )}
+          >
+            <Tablet className="size-3.5" /> Tablet
+          </button>
+          <button
+            type="button"
+            onClick={() => {
               setDevice("mobile");
               setReloadKey((key) => key + 1);
             }}
@@ -62,10 +76,15 @@ export function ThemeSitePreview({
           key={`${device}-${reloadKey}`}
           title={`${label} — static site preview`}
           srcDoc={standalone}
-          sandbox="allow-same-origin"
+          // Empty sandbox: the Pages site is static, so the preview never needs
+          // scripts, forms or same-origin access. It also inherits the parent
+          // policy, which blocks scripts in srcdoc documents.
+          sandbox=""
+          referrerPolicy="no-referrer"
+          loading="lazy"
           className={cn(
             "h-[560px] rounded-xl border border-border bg-white transition-[width] duration-300",
-            device === "mobile" ? "w-[390px]" : "w-full",
+            device === "mobile" ? "w-[390px]" : device === "tablet" ? "w-[760px]" : "w-full",
           )}
         />
       </div>

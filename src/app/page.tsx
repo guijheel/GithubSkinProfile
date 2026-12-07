@@ -316,9 +316,9 @@ export default async function LandingPage() {
                             template.config.theme.badge,
                             template.config.theme.background,
                             template.config.theme.text,
-                          ].map((color) => (
+                          ].map((color, colorIndex) => (
                             <span
-                              key={color}
+                              key={`${color}-${colorIndex}`}
                               className="size-3.5 rounded-full border border-white/10"
                               style={{ background: color }}
                             />

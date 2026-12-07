@@ -166,7 +166,7 @@
     "title": "Bei GitSkin anmelden",
     "subtitle": "Verbinde dein GitHub-Konto, um dein Profil zu laden, Skins zu gestalten und dein README zu veröffentlichen.",
     "setupRequired": "Einrichtung erforderlich",
-    "missingEnv": "Fehlende Umgebungsvariablen: {{vars}}. Trage sie in .env ein und führe npm run db:push aus.",
+    "missingEnv": "Fehlende Umgebungsvariablen: {{vars}}. Trage sie in .env ein und führe npm run db:deploy aus.",
     "continueWithGithub": "Mit GitHub fortfahren",
     "passwordNote": "Wir sehen und speichern dein GitHub-Passwort nie.",
     "scopesNote": "Berechtigungen: nur read:user, user:email und public_repo.",
@@ -364,5 +364,13 @@
       "primary": "Kostenlos starten",
       "secondary": "Doku lesen"
     }
+  },
+  "error": {
+    "title": "Etwas ist schiefgelaufen",
+    "dashboardTitle": "Das Dashboard konnte nicht geladen werden",
+    "description": "Die Seite konnte nicht dargestellt werden. Deine Daten wurden nicht verändert und nichts auf GitHub veröffentlicht.",
+    "retry": "Erneut versuchen",
+    "home": "Zurück zur Startseite",
+    "digest": "Fehlerreferenz: {{digest}}"
   }
 }

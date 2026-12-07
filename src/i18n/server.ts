@@ -5,7 +5,6 @@ import {
   getLocaleDirection,
   isLocale,
   negotiateLocale,
-  type Direction,
   type Locale,
 } from "@/i18n/config";
 import { createI18nInstance } from "@/i18n/create";

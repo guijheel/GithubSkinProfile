@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createHash, randomBytes } from "node:crypto";
 import { githubOauthUrl } from "@/lib/github";
 import { env, oauthCallbackUrl } from "@/lib/env";
+import { logger } from "@/lib/logger";
 import { rateLimit } from "@/lib/rate-limit";
 import { safeNextPath } from "@/lib/redirects";
 import { clientIp } from "@/lib/request-ip";
@@ -49,6 +50,6 @@ export async function GET(request: NextRequest) {
   response.cookies.set(NEXT_COOKIE, next, options);
 
   // Logged for debugging the OAuth app configuration.
-  console.info("[auth] redirect_uri:", oauthCallbackUrl());
+  logger.info("auth.redirect_uri", { url: oauthCallbackUrl() });
   return response;
 }

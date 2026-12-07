@@ -114,7 +114,7 @@ export default async function PublicThemePage({
               <CardContent className="space-y-4 pt-5 sm:pt-6">
                 <div className="flex items-center gap-3">
                   {theme.author.avatar ? (
-                    // eslint-disable-next-line @next/next/no-img-element
+                    // eslint-disable-next-line @next/next/no-img-element -- remote README/avatar images have no intrinsic size and must not go through the image optimizer
                     <img
                       src={theme.author.avatar}
                       alt={theme.author.username}

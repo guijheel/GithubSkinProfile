@@ -117,20 +117,47 @@ export const themeComponentsSchema = z.object({
   cards: z.enum(["elevated", "flat", "glass"]).default("elevated"),
 });
 
+/** https URL without embedded credentials, or "" when optional. */
+export function isSafeHttpsUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
+const httpsAsset = z
+  .string()
+  .trim()
+  .max(500)
+  .refine(isSafeHttpsUrl, "Must be an https URL without credentials");
+
 const assetUrl = z
   .string()
   .trim()
   .max(500)
   .refine(
     (value) =>
-      value.startsWith("https://") ||
+      isSafeHttpsUrl(value) ||
       /^data:image\/(png|jpeg|webp|gif);base64,/.test(value),
     "Assets must be https URLs or base64 PNG/JPEG/WebP/GIF",
   );
 
+/** Free text shown in pages: markup and javascript URLs are refused outright. */
+const plainText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .refine(
+      (value) => !/<\s*script|javascript:/i.test(value),
+      "Markup and javascript URLs are not allowed",
+    );
+
 export const themeBannerSchema = z.object({
   variant: z.enum(["gradient", "waving", "typing", "image", "minimal"]).default("gradient"),
-  imageUrl: z.string().trim().max(500).default(""),
+  imageUrl: z.union([z.literal(""), httpsAsset]).default(""),
   height: z.number().int().min(100).max(300).default(180),
 });
 
@@ -223,16 +250,18 @@ export const themeDocumentSchema = z.object({
     .regex(/^1\.\d+\.\d+$/, "Only theme schema 1.x is supported")
     .default(THEME_SCHEMA_VERSION),
   id: z.string().trim().max(80).optional(),
-  name: z.string().trim().min(1, "A theme needs a name").max(80),
-  description: z.string().trim().max(400).default(""),
-  author: z.string().trim().max(80).default("GitHub Skin Studio"),
-  authorUrl: z.string().trim().max(200).default(""),
+  name: plainText(80).pipe(z.string().min(1, "A theme needs a name")),
+  description: plainText(400).default(""),
+  author: plainText(80).default("GitHub Skin Studio"),
+  authorUrl: z
+    .union([z.literal(""), httpsAsset])
+    .default(""),
   version: z
     .string()
     .regex(/^\d+\.\d+\.\d+$/, "Use semantic versioning (1.0.0)")
     .default("1.0.0"),
   category: z.enum(categoryIds).default("custom"),
-  tags: z.array(z.string().trim().min(1).max(24)).max(8).default([]),
+  tags: z.array(plainText(24).pipe(z.string().min(1))).max(8).default([]),
   license: z.enum(["MIT", "Apache-2.0", "CC0-1.0", "CC-BY-4.0", "Proprietary"]).default("MIT"),
   colors: themeColorsSchema.default({}),
   layout: themeLayoutSchema.default({}),

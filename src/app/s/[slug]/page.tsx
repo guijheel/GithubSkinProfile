@@ -112,7 +112,7 @@ export default async function PublicSkinPage({
               <CardContent className="space-y-4 pt-5 sm:pt-6">
                 <div className="flex items-center gap-3">
                   {skin.author.avatar ? (
-                    // eslint-disable-next-line @next/next/no-img-element
+                    // eslint-disable-next-line @next/next/no-img-element -- remote README/avatar images have no intrinsic size and must not go through the image optimizer
                     <img
                       src={skin.author.avatar}
                       alt={skin.author.username}

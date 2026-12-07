@@ -1,6 +1,7 @@
 // Prisma schema for GitHub Skin Studio.
 // Provider is PostgreSQL (works with any managed Postgres: Neon, RDS, Railway…).
-// Profile audit tables were added for the audit module: rerun `npm run db:push`.
+// Schema changes ship as versioned migrations in prisma/migrations
+// (`npm run db:migrate` locally, `npm run db:deploy` in production).
 
 generator client {
   provider = "prisma-client"
@@ -70,6 +71,8 @@ model Session {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  // Expired-session purge and sliding-expiry checks scan by expiry date.
+  @@index([expiresAt])
 }
 
 model Skin {
@@ -94,7 +97,8 @@ model Skin {
   likes       SkinLike[]
 
   @@index([userId])
-  @@index([isPublic])
+  // The public marketplace lists isPublic rows ordered by updatedAt.
+  @@index([isPublic, updatedAt])
 }
 
 model SkinVersion {
@@ -112,6 +116,8 @@ model SkinVersion {
 
   @@unique([skinId, version])
   @@index([skinId])
+  // The dashboard counts a user's versions (`count({ where: { userId } })`).
+  @@index([userId])
 }
 
 model Deployment {
@@ -129,6 +135,9 @@ model Deployment {
   user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  // Deleting a skin sets skinId to NULL: PostgreSQL scans this column to
+  // enforce the foreign key.
+  @@index([skinId])
 }
 
 model Theme {
@@ -157,7 +166,8 @@ model Theme {
   ratings  ThemeRating[]
 
   @@index([userId])
-  @@index([isPublic])
+  // The community gallery filters isPublic and orders by updatedAt.
+  @@index([isPublic, updatedAt])
 }
 
 model ThemeVersion {

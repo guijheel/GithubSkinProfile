@@ -1,0 +1,171 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  quality:
+    name: Lint, types, tests, i18n, build
+    runs-on: ubuntu-latest
+    env:
+      # Dummy values: the build and the unit tests never reach PostgreSQL or
+      # GitHub. Real secrets are never stored in the repository.
+      APP_URL: http://localhost:3000
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/github_skin_studio?schema=public
+      GITHUB_CLIENT_ID: ci-client-id
+      GITHUB_CLIENT_SECRET: ci-client-secret
+      GITHUB_OAUTH_SCOPES: user user:email public_repo
+      AUTH_SECRET: ci-only-auth-secret-at-least-32-characters
+      TOKEN_ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests and coverage
+        run: npm run coverage
+
+      - name: Translation coverage
+        run: npm run i18n:check
+
+      - name: Build
+        run: npm run build
+
+  migrations:
+    name: Migrations from an empty database
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: migrations
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/migrations?schema=public
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Proves that the committed migrations build the whole schema on their
+      # own: no `db push`, no manual SQL.
+      - name: Apply migrations to an empty database
+        run: npm run db:deploy
+
+      - name: Verify the migration history is fully applied
+        run: npx prisma migrate status
+
+      # Exits with code 2 when the live schema differs from schema.prisma,
+      # which means a model change was committed without its migration.
+      - name: Check for schema drift
+        run: >-
+          npx prisma migrate diff
+          --from-config-datasource
+          --to-schema prisma/schema.prisma
+          --exit-code
+
+  e2e:
+    name: End-to-end and accessibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      # Playwright builds and serves the production bundle; these values never
+      # reach a real deployment.
+      APP_URL: http://127.0.0.1:3100
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/e2e?schema=public
+      GITHUB_CLIENT_ID: ci-client-id
+      GITHUB_CLIENT_SECRET: ci-client-secret
+      GITHUB_OAUTH_SCOPES: user user:email public_repo
+      AUTH_SECRET: ci-only-auth-secret-at-least-32-characters
+      TOKEN_ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      GITHUB_STUB_TOKEN: e2e-token
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Apply migrations
+        run: npm run db:deploy
+
+      # The Playwright webServer runs `next build && next start`, seeds a real
+      # user + session through the global setup, and points GitHub calls at the
+      # local stub (E2E_STUB + GITHUB_API_BASE_URL).
+      - name: End-to-end and axe tests
+        run: npx playwright test
+
+      - name: Upload traces and report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

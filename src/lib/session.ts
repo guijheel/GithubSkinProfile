@@ -2,12 +2,10 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
-import { randomToken } from "@/lib/crypto";
 import { SESSION_COOKIE, isSessionToken } from "@/lib/session-cookie";
+import { createSessionRecord } from "@/lib/session-store";
 
 export { SESSION_COOKIE };
-
-const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 30;
 
 export type SessionUser = {
   id: string;
@@ -27,9 +25,7 @@ export type SessionUser = {
 };
 
 export async function createSession(userId: string) {
-  const token = randomToken(32);
-  const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
-  await db.session.create({ data: { token, userId, expiresAt } });
+  const { token, expiresAt } = await createSessionRecord(userId);
   const jar = await cookies();
   jar.set(SESSION_COOKIE, token, {
     httpOnly: true,

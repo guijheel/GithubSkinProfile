@@ -12,10 +12,18 @@
     "start": "next start",
     "typecheck": "prisma generate && tsc --noEmit",
     "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "test:e2e": "playwright test --project=e2e",
+    "test:a11y": "playwright test --project=a11y",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "i18n:check": "node scripts/check-i18n.mjs",
     "deploy:check": "node scripts/check-deploy.mjs",
     "postinstall": "prisma generate",
-    "db:push": "prisma db push && prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio"
   },
   "dependencies": {
@@ -49,15 +57,27 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/eslintrc": "^3.3.7",
+    "@playwright/test": "^1.65.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
     "@types/node": "^22.18.0",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "@vitest/coverage-v8": "^3.2.7",
     "autoprefixer": "^10.4.21",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.29",
+    "eslint-config-prettier": "^10.1.9",
+    "jsdom": "^29.1.1",
     "postcss": "^8.5.6",
+    "prettier": "^3.10.2",
     "prisma": "^7.10.1",
     "tailwindcss": "3.4.19",
     "typescript": "^5.9.2",
+    "typescript-eslint": "^8.74.0",
     "vitest": "^3.2.7"
   }
 }

@@ -1,22 +1,8 @@
 import type { NextConfig } from "next";
 
-// Keep the policy compatible with Next.js inline bootstrap and the remote
-// README badges. It is enforced in production only so HMR keeps working.
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  "base-uri 'self'",
-  "object-src 'none'",
-  "frame-ancestors 'self'",
-  "form-action 'self' https://github.com",
-  "script-src 'self' 'unsafe-inline'",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https:",
-  "font-src 'self' data:",
-  "connect-src 'self' https:",
-  "media-src 'self' https:",
-  "frame-src 'self'",
-].join("; ");
-
+// A static policy cannot nonce Next's inline bootstrap. The Content-Security-
+// Policy is built per request in src/middleware.ts; the other hardening headers
+// stay here.
 const nextConfig: NextConfig = {
   // Next 15 can stream metadata at the end of <body>. Keep every metadata tag in
   // <head> for crawlers, validators and link unfurlers that do not run React.
@@ -45,9 +31,6 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
-          ...(process.env.NODE_ENV === "production"
-            ? [{ key: "Content-Security-Policy", value: contentSecurityPolicy }]
-            : []),
           // Ignored over plain HTTP; browsers only honour it on HTTPS responses.
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
         ],

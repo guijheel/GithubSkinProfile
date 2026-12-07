@@ -44,3 +44,19 @@ export function assertServerConfig() {
 export function oauthCallbackUrl() {
   return `${env.appUrl}/api/auth/github/callback`;
 }
+
+/**
+ * Base URL of the GitHub REST API.
+ *
+ * `GITHUB_API_BASE_URL` is honored only when `E2E_STUB=1`, so a variable left in
+ * a deployed environment can never redirect authenticated GitHub calls (and the
+ * access token that travels with them) to another host. `deploy:check` rejects
+ * both variables.
+ */
+export function githubApiBaseUrl() {
+  if (process.env.E2E_STUB === "1") {
+    const stub = process.env.GITHUB_API_BASE_URL?.trim();
+    if (stub) return stub.replace(/\/$/, "");
+  }
+  return "https://api.github.com";
+}

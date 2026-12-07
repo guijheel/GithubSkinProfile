@@ -499,7 +499,6 @@ export function scanRepository(input: {
   const nextApp =
     Boolean(dependenciesOf(builder)?.dependencies?.next) ||
     hasFile(builder, /^(src\/)?app\/layout\.(tsx|jsx)$/);
-  const hasTs = hasFile(builder, /\.(ts|tsx)$/);
   const sourceFiles = builder.snapshot.files.filter((file) => isSource(file.path));
   const testFiles = builder.snapshot.tree.filter((entry) =>
     /(\.|_)(test|spec)\.[a-z]+$|__tests__\//.test(entry.path),
@@ -560,17 +559,37 @@ export function scanRepository(input: {
   }
 
   check(builder, "security", "SEC-CSP", "Content-Security-Policy headers");
-  const nextConfig = builder.snapshot.files.find((file) => /^next\.config\.(ts|js|mjs)$/.test(file.path));
-  if (nextConfig && !/Content-Security-Policy/i.test(nextConfig.content)) {
+  // The policy can live in next.config static headers, in the middleware or in
+  // a dedicated module: read all of them before deciding there is none.
+  const cspFiles = ["next.config.ts", "next.config.js", "next.config.mjs", "src/middleware.ts", "src/lib/csp.ts"]
+    .map((path) => fileByPath(builder, path))
+    .filter((file) => file !== undefined);
+  const cspSource = cspFiles.map((file) => file.content).join("\n");
+  const scriptDirective = /script-src([^;"]*)/.exec(cspSource)?.[1] ?? "";
+  if (!/Content-Security-Policy/i.test(cspSource)) {
     add(builder, {
       ruleId: "SEC-CSP",
       category: "security",
       severity: "medium",
       title: "No Content-Security-Policy header",
-      description: "next.config does not define a CSP header.",
+      description: "Neither next.config nor the middleware defines a CSP header.",
       impact: "XSS mitigations are weaker; inline script injection is not restricted.",
-      recommendation: "Add a CSP in `headers()` with explicit `script-src` and `connect-src`.",
-      file: nextConfig.path,
+      recommendation: "Add a per-request CSP with an explicit `script-src` and `connect-src`.",
+      file: cspFiles[0]?.path ?? "next.config.ts",
+      effort: "medium",
+      confidence: "high",
+      fixable: false,
+    });
+  } else if (!/'nonce-/.test(scriptDirective)) {
+    add(builder, {
+      ruleId: "SEC-CSP",
+      category: "security",
+      severity: "medium",
+      title: "CSP allows inline scripts",
+      description: "`script-src` does not use a per-request nonce.",
+      impact: "Any inline script injected into a page can run, which weakens the XSS barrier.",
+      recommendation: "Generate a random nonce per request in the middleware and list it in `script-src`.",
+      file: cspFiles[0]?.path ?? "next.config.ts",
       effort: "medium",
       confidence: "high",
       fixable: false,

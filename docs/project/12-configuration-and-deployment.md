@@ -15,12 +15,13 @@
 ```bash
 npm install
 cp .env.example .env
-npm run db:push
+npm run db:deploy
 npm run dev
 ```
 
 - `npm install` déclenche `postinstall: prisma generate`.
-- `npm run db:push` exécute `prisma db push && prisma generate`.
+- `npm run db:deploy` exécute `prisma migrate deploy` : le schéma d’une base vierge est construit uniquement par les migrations commitées.
+- `npm run db:migrate` (`prisma migrate dev`) crée une nouvelle migration en développement.
 - Le serveur de développement écoute par défaut sur `http://localhost:3000`.
 
 ## Variables d’environnement
@@ -74,7 +75,8 @@ npm run dev
 | `i18n:check` | `node scripts/check-i18n.mjs` | parité des traductions |
 | `deploy:check` | `node scripts/check-deploy.mjs` | préflight Vercel |
 | `postinstall` | `prisma generate` | génération automatique |
-| `db:push` | `prisma db push && prisma generate` | schéma |
+| `db:migrate` | `prisma migrate dev` | nouvelle migration en développement |
+| `db:deploy` | `prisma migrate deploy` | application des migrations (production, CI) |
 | `db:studio` | `prisma studio` | exploration |
 
 ## Configuration Next.js
@@ -87,7 +89,7 @@ npm run dev
 - `images.formats: ["image/avif", "image/webp"]` ;
 - domaines d’images distantes autorisés : `avatars.githubusercontent.com`, `github-readme-stats.vercel.app`, `github-readme-streak-stats.herokuapp.com`, `github-profile-trophy.vercel.app`, `github-readme-activity-graph.vercel.app`, `img.shields.io`, `komarev.com` ;
 - en-têtes globaux : `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, HSTS ;
-- CSP uniquement en production ;
+- CSP construite par requête dans `src/middleware.ts` (nonce), en production uniquement ; le mode `CSP_REPORT_ONLY=true` la diffuse en `Content-Security-Policy-Report-Only` ;
 - cache immutable pour `/branding/*` ;
 - `X-Robots-Tag: noindex, nofollow` sur `/dashboard/*` et `/api/*` ;
 - `X-Robots-Tag` global en preview Vercel.
@@ -97,20 +99,21 @@ npm run dev
 ```text
 default-src 'self'; base-uri 'self'; object-src 'none';
 frame-ancestors 'self'; form-action 'self' https://github.com;
-script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';
+script-src 'self' 'nonce-<frais>' 'strict-dynamic'; style-src 'self' 'unsafe-inline';
 img-src 'self' data: blob: https:; font-src 'self' data:;
-connect-src 'self' https:; media-src 'self' https:; frame-src 'self'
+connect-src 'self'; media-src 'self' https:; frame-src 'self';
+upgrade-insecure-requests
 ```
 
-Elle est volontairement compatible avec le bootstrap inline de Next.js et les badges distants.
+Le nonce est régénéré à chaque requête et posé sur la requête (`x-nonce`) ; Next y rattache ses scripts inline et `JsonLd` signe le JSON-LD. Les documents de thème générés portent leur propre méta CSP (`default-src 'none'`) et l'aperçu tourne dans une iframe `sandbox=""`.
 
 ## Configuration Prisma
 
 - `prisma/schema.prisma` : provider PostgreSQL, generator `prisma-client` vers `src/generated/prisma`.
 - `prisma.config.ts` : schéma, dossier de migrations, URL CLI lue depuis `DATABASE_URL` (vide autorisé pour que `generate` fonctionne sans base).
 - `src/lib/db.ts` : `PrismaPg` + singleton global en développement.
-- Aucune migration versionnée : `db push` est la méthode actuelle.
-- Le client généré est ignoré par Git et régénéré par `postinstall`, `build`, `typecheck` et `db:push`.
+- Migrations versionnées dans `prisma/migrations` (`0_init` baseline, `1_indexes`) ; `db push` n’est plus utilisé, même en production.
+- Le client généré est ignoré par Git et régénéré par `postinstall`, `build` et `typecheck`.
 
 ## Configuration TypeScript
 
@@ -141,7 +144,7 @@ Elle est volontairement compatible avec le bootstrap inline de Next.js et les ba
 3. Créer l’OAuth App GitHub avec :
    - Homepage `http://localhost:3000` ;
    - callback `http://localhost:3000/api/auth/github/callback`.
-4. `npm run db:push`.
+4. `npm run db:deploy`.
 5. `npm run dev`.
 6. Se connecter via GitHub.
 
@@ -193,7 +196,7 @@ Le script :
 1. Créer une base PostgreSQL managée.
 2. Utiliser la chaîne **pooled** pour les fonctions serverless.
 3. Ajouter `sslmode=require` si nécessaire.
-4. Exécuter `npm run db:push` avec la `DATABASE_URL` de production.
+4. Exécuter `npm run db:deploy` avec la `DATABASE_URL` de production ; pour une base créée par l’ancien `db push`, enregistrer d’abord la baseline (`npx prisma migrate resolve --applied 0_init`) puis `db:deploy`.
 5. Ne pas lancer `npx prisma@latest` : utiliser la version du projet.
 
 ### OAuth en production
@@ -232,7 +235,7 @@ flowchart LR
   D --> E[next build]
   E --> F[Déploiement]
   F --> G[Variables d'environnement]
-  G --> H[db push production]
+  G --> H[db deploy production]
   H --> I[OAuth callback]
   I --> J[Vérifications HTTP]
 ```
@@ -273,6 +276,6 @@ Points fonctionnels :
 - Rate limiter en mémoire, non partagé entre instances.
 - Aucun cron, webhook ou scan planifié.
 - Aucun stockage objet ni CDN d’uploads.
-- Aucune migration versionnée : la évolution du schéma en production repose sur `db push` tant que `prisma migrate` n’est pas adopté.
+- Migrations versionnées : toute évolution du schéma passe par `npm run db:migrate` et un fichier commité, appliqué en production par `npm run db:deploy`.
 - Aucun fichier `Dockerfile`, `vercel.json` ou workflow CI dans le dépôt.
 - Les previews Vercel sont explicitement en `noindex`.

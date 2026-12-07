@@ -166,7 +166,7 @@
     "title": "Sign in to GitSkin",
     "subtitle": "Connect your GitHub account to fetch your profile, design skins and publish your README.",
     "setupRequired": "Setup required",
-    "missingEnv": "Missing environment variables: {{vars}}. Add them to .env, then run npm run db:push.",
+    "missingEnv": "Missing environment variables: {{vars}}. Add them to .env, then run npm run db:deploy.",
     "continueWithGithub": "Continue with GitHub",
     "passwordNote": "We never see or store your GitHub password.",
     "scopesNote": "Scopes: read:user, user:email, public_repo only.",
@@ -364,5 +364,13 @@
       "primary": "Start for free",
       "secondary": "Read the docs"
     }
+  },
+  "error": {
+    "title": "Something went wrong",
+    "dashboardTitle": "The dashboard could not be loaded",
+    "description": "The page could not be rendered. Your data was not modified and nothing was published to GitHub.",
+    "retry": "Try again",
+    "home": "Back to home",
+    "digest": "Error reference: {{digest}}"
   }
 }

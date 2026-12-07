@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getSkin } from "@/lib/queries";
 import { requireUser } from "@/lib/session";
 import { SkinEditor } from "@/components/editor/skin-editor";
+import { listAuditableRepositories } from "@/server/actions/health";
 
 export const metadata: Metadata = { title: "Skin Editor" };
 export const dynamic = "force-dynamic";
@@ -16,6 +17,11 @@ export default async function EditorPage({
   const user = await requireUser();
   const skin = await getSkin(user.id, id);
   if (!skin) notFound();
+
+  // Repository picker for the "Repositories" block. A failed GitHub call must
+  // not block the editor: the block then shows an empty state.
+  const repoList = await listAuditableRepositories();
+  const repositories = repoList.ok ? (repoList.data ?? []).map((repo) => ({ name: repo.name })) : [];
 
   return (
     <div className="space-y-5">
@@ -44,6 +50,7 @@ export default async function EditorPage({
           repos: user.publicRepos,
         }}
         autoSync={user.autoSync}
+        repositories={repositories}
       />
     </div>
   );

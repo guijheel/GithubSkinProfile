@@ -165,7 +165,7 @@
     "title": "GitSkin にサインイン",
     "subtitle": "GitHub アカウントを接続して、プロフィールの取得、スキンの作成、README の公開を行います。",
     "setupRequired": "設定が必要です",
-    "missingEnv": "環境変数が不足しています: {{vars}}。.env に追加して npm run db:push を実行してください。",
+    "missingEnv": "環境変数が不足しています: {{vars}}。.env に追加して npm run db:deploy を実行してください。",
     "continueWithGithub": "GitHub で続ける",
     "passwordNote": "GitHub のパスワードを表示・保存することはありません。",
     "scopesNote": "権限: read:user、user:email、public_repo のみ。",
@@ -363,5 +363,13 @@
       "primary": "無料で始める",
       "secondary": "ドキュメントを読む"
     }
+  },
+  "error": {
+    "title": "エラーが発生しました",
+    "dashboardTitle": "ダッシュボードを読み込めませんでした",
+    "description": "ページを表示できませんでした。データは変更されておらず、GitHub にも何も公開されていません。",
+    "retry": "再試行",
+    "home": "ホームに戻る",
+    "digest": "エラー参照: {{digest}}"
   }
 }

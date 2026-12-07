@@ -44,7 +44,7 @@ export function GithubPreview({
 
       <div className={cn("p-5 sm:p-7", compact && "p-4 sm:p-5")}>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- remote README/avatar images have no intrinsic size and must not go through the image optimizer */}
           <img
             src={profile.avatar}
             alt={`${profile.name} avatar`}

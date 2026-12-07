@@ -1,3 +1,5 @@
+import { logger } from "@/lib/logger";
+
 export type AiReadmeInput = {
   role: string;
   skills: string;
@@ -49,7 +51,7 @@ export async function generateReadmeMarkdown(input: AiReadmeInput): Promise<stri
 
   if (!response.ok) {
     const detail = await response.text().catch(() => "");
-    console.error("[ai] provider error", response.status, detail.slice(0, 300));
+    logger.warn("ai.provider_error", { status: response.status, detail: detail.slice(0, 300) });
     throw new Error("The AI provider rejected the request.");
   }
 

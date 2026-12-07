@@ -166,7 +166,7 @@
     "title": "Entrar no GitSkin",
     "subtitle": "Ligue a sua conta GitHub para obter o perfil, criar skins e publicar o README.",
     "setupRequired": "Configuração necessária",
-    "missingEnv": "Variáveis de ambiente em falta: {{vars}}. Adicione-as ao .env e execute npm run db:push.",
+    "missingEnv": "Variáveis de ambiente em falta: {{vars}}. Adicione-as ao .env e execute npm run db:deploy.",
     "continueWithGithub": "Continuar com GitHub",
     "passwordNote": "Nunca vemos nem guardamos a sua palavra-passe GitHub.",
     "scopesNote": "Permissões: apenas read:user, user:email e public_repo.",
@@ -364,5 +364,13 @@
       "primary": "Começar grátis",
       "secondary": "Ler a documentação"
     }
+  },
+  "error": {
+    "title": "Ocorreu um erro",
+    "dashboardTitle": "Não foi possível carregar o painel",
+    "description": "A página não pôde ser apresentada. Os seus dados não foram alterados e nada foi publicado no GitHub.",
+    "retry": "Tentar novamente",
+    "home": "Voltar ao início",
+    "digest": "Referência do erro: {{digest}}"
   }
 }

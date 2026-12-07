@@ -166,7 +166,7 @@
     "title": "Connexion à GitSkin",
     "subtitle": "Connectez votre compte GitHub pour récupérer votre profil, créer des skins et publier votre README.",
     "setupRequired": "Configuration requise",
-    "missingEnv": "Variables d’environnement manquantes : {{vars}}. Ajoutez-les dans .env, puis lancez npm run db:push.",
+    "missingEnv": "Variables d’environnement manquantes : {{vars}}. Ajoutez-les dans .env, puis lancez npm run db:deploy.",
     "continueWithGithub": "Continuer avec GitHub",
     "passwordNote": "Nous ne voyons et ne stockons jamais votre mot de passe GitHub.",
     "scopesNote": "Permissions : read:user, user:email et public_repo uniquement.",
@@ -364,5 +364,13 @@
       "primary": "Commencer gratuitement",
       "secondary": "Lire la documentation"
     }
+  },
+  "error": {
+    "title": "Une erreur est survenue",
+    "dashboardTitle": "Le tableau de bord n’a pas pu être chargé",
+    "description": "La page n’a pas pu être affichée. Vos données n’ont pas été modifiées et rien n’a été publié sur GitHub.",
+    "retry": "Réessayer",
+    "home": "Retour à l’accueil",
+    "digest": "Référence de l’erreur : {{digest}}"
   }
 }

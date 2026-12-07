@@ -208,7 +208,7 @@ export function ThemeBuilder({
     } catch {
       // Ignore malformed local drafts.
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- draft recovery must run once on mount; re-running on initialDocument changes would resurrect a discarded draft.
   }, []);
 
   // Local draft backup on every change.
@@ -250,7 +250,7 @@ export function ThemeBuilder({
     return () => {
       if (autosaveTimer.current) clearTimeout(autosaveTimer.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `theme` is tracked through currentJson; adding it would reset the 1400 ms debounce on every keystroke.
   }, [currentJson, syncedJson, themeId]);
 
   async function persist(createVersion: boolean) {
@@ -402,7 +402,7 @@ export function ThemeBuilder({
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- undo/redo are recreated every render; theme and syncedJson already refresh the closure that needs them.
   }, [theme, syncedJson]);
 
   const compareTheme = compareOptions.find((option) => option.source === compareSource)?.theme;
@@ -488,6 +488,14 @@ export function ThemeBuilder({
                 >
                   <Download className="size-3.5" /> Download JSON
                 </button>
+                {themeId ? (
+                  <a
+                    href={themeExportUrl(themeId, "tokens")}
+                    className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-xs text-muted hover:bg-white/5 hover:text-foreground"
+                  >
+                    <Download className="size-3.5" /> Download design tokens
+                  </a>
+                ) : null}
                 {themeId ? (
                   <a
                     href={themeExportUrl(themeId, "zip")}

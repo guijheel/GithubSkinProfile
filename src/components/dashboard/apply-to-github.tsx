@@ -6,7 +6,6 @@ import Link from "next/link";
 import {
   AlertTriangle,
   ArrowUpRight,
-  Check,
   CheckCircle2,
   FileText,
   Loader2,
@@ -105,7 +104,7 @@ export function ApplyToGithub({
 
   useEffect(() => {
     if (openSignal > 0) void loadPreview();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadPreview is recreated on every render; listing it would refetch in a loop, the signal is the only trigger.
   }, [openSignal]);
 
   return (

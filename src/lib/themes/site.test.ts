@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultThemeDocument, parseThemeDocument } from "@/lib/themes/schema";
+import { THEME_SITE_CSP } from "@/lib/csp";
 import { buildThemeSite } from "@/lib/themes/site";
 import { BUILTIN_THEMES } from "@/lib/themes/builtin";
 
@@ -107,6 +108,52 @@ describe("static theme site", () => {
       expect(site.html).not.toContain("<script");
       expect(site.css).not.toContain("<script");
     }
+  });
+
+  it("puts the strict theme policy first in <head>", () => {
+    const site = buildThemeSite(defaultThemeDocument, {
+      name: "CSP",
+      description: "",
+      author: "Ada",
+    });
+    const head = site.html.slice(site.html.indexOf("<head>"), site.html.indexOf("</head>"));
+    expect(head.startsWith('<head>\n  <meta http-equiv="Content-Security-Policy"')).toBe(true);
+    expect(head).toContain(THEME_SITE_CSP);
+    expect(head.indexOf("Content-Security-Policy")).toBeLessThan(head.indexOf("<meta charset"));
+    expect(site.standalone).toContain("Content-Security-Policy");
+  });
+
+  it("neutralizes a banner image that tries to escape the style attribute", () => {
+    const parsed = parseThemeDocument({
+      ...defaultThemeDocument,
+      banner: {
+        variant: "image",
+        imageUrl: 'https://example.com/a.png\";background:red;x:"',
+      },
+    });
+    if (!parsed.ok) throw new Error(parsed.error);
+    const site = buildThemeSite(parsed.theme, { name: "Banner", description: "", author: "Ada" });
+
+    expect(site.html).not.toContain('";background:red');
+    expect(site.html).toContain(
+      "url(&quot;https://example.com/a.png%22;background:red;x:%22&quot;)",
+    );
+    expect(site.html).not.toContain("<script");
+  });
+
+  it("rejects documents that carry markup or insecure URLs", () => {
+    const base = defaultThemeDocument;
+    expect(parseThemeDocument({ ...base, name: "<script>alert(1)</script>" }).ok).toBe(false);
+    expect(parseThemeDocument({ ...base, description: "javascript:alert(1)" }).ok).toBe(false);
+    expect(
+      parseThemeDocument({ ...base, banner: { variant: "image", imageUrl: "http://a.test/b.png" } }).ok,
+    ).toBe(false);
+    expect(
+      parseThemeDocument({
+        ...base,
+        banner: { variant: "image", imageUrl: "https://user:pass@a.test/b.png" },
+      }).ok,
+    ).toBe(false);
   });
 
   it("escapes user-controlled metadata", () => {

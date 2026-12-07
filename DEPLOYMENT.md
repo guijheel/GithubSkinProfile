@@ -17,7 +17,7 @@ name.
 | Output | `.next` (Next.js default; no custom output directory) |
 | Vercel config | `vercel.json` pins the framework preset to `nextjs` |
 | Repository | `github.com/guijheel/GithubSkinProfile`, branch `main` |
-| Database | PostgreSQL through Prisma 7 (`PrismaPg` adapter); no `prisma/migrations` directory yet |
+| Database | PostgreSQL through Prisma 7 (`PrismaPg` adapter); schema versioned in `prisma/migrations` |
 | Auth | GitHub OAuth (PKCE + state), session cookie, Node runtime |
 | Public URL source | `APP_URL` drives `metadataBase`, canonical URLs, sitemap, robots and the OAuth callback |
 | Middleware | redirects `/dashboard/*` to `/login` when no session cookie exists |
@@ -36,8 +36,9 @@ actions, so it must **not** be deployed to the Edge runtime.
    string are required.
 4. **OAuth scope.** The local `GITHUB_OAUTH_SCOPES` does not include `user`;
    profile bio updates would be rejected. Use `user user:email public_repo`.
-5. **Schema creation.** There are no migrations: the production schema must be
-   created once with `npm run db:push` against the production database.
+5. **Schema creation.** Apply the versioned migrations with
+   `npm run db:deploy` against the production database (§8). A database created
+   with the old `db push` workflow must be baselined once first.
 6. **In-memory rate limiter.** Limits are per warm serverless instance, not
    global. Acceptable for launch; use Upstash/Redis later if strict limits matter.
 
@@ -92,6 +93,10 @@ Vercel → Project → Settings → Environment Variables. Set values per enviro
 | `GITHUB_CLIENT_ID` | production OAuth app | preview OAuth app | no | |
 | `GITHUB_CLIENT_SECRET` | production OAuth app | preview OAuth app | **yes** | |
 | `GITHUB_OAUTH_SCOPES` | `user user:email public_repo` | same | no | `repo` only if private repositories are scanned |
+| `CRON_SECRET` | `openssl rand -hex 32` | separate value | **yes** | Vercel Cron sends it as a Bearer token to `/api/cron/cleanup`; without it the endpoint always answers 401 |
+| `SENTRY_DSN` | optional | optional | **yes** | Errors are always written as JSON logs; with a DSN they are also posted to Sentry, token-scrubbed |
+| `CSP_REPORT_ONLY` | unset | unset | **yes** | `"true"` serves the policy as `Content-Security-Policy-Report-Only` during a rollout; unset enforces it |
+| `CSP_REPORT_URI` | optional | optional | **yes** | Collector for CSP reports, https only |
 | `ZAI_API_KEY` / `ZAI_API_BASE` / `ZAI_MODEL` | optional | optional | key is secret | AI README generation stays disabled without a key |
 | `NEXT_PUBLIC_GITHUB_REPO_URL` | official repository | same | no | Enables footer GitHub links |
 | `NEXT_PUBLIC_BUYMEACOFFEE_URL` | support page | same | no | Footer support block stays hidden when empty |
@@ -176,24 +181,108 @@ Vercel Domains panel and with `curl -I https://<votre-domaine>`.
 
 1. Create the managed PostgreSQL database and copy the **pooled** connection
    string into `DATABASE_URL` for Production and Preview.
-2. From your machine, with the production `DATABASE_URL` exported:
+2. Apply the committed migrations, from your machine, with the production
+   `DATABASE_URL` exported:
 
 ```bash
-npm run db:push
+npm run db:deploy   # prisma migrate deploy: applies prisma/migrations/*
 ```
+
+### Empty database
+
+`npm run db:deploy` creates the whole schema from `prisma/migrations`:
+`0_init` (baseline generated from the schema) and `1_indexes`.
+
+### Database that already exists (`db push` era)
+
+Those databases contain the tables but no `_prisma_migrations` history, so
+`migrate deploy` would try to recreate them. Record the baseline as already
+applied, **once**, then let Prisma run the remaining migrations:
+
+```bash
+npx prisma migrate resolve --applied 0_init
+npm run db:deploy        # applies 1_indexes
+npx prisma migrate status
+```
+
+`1_indexes` drops the old single-column `isPublic` indexes and creates the
+composite ones; it is safe on a database created by `db push`. If the schema
+drifted in a way that makes it fail, fix the database by hand and then either
+re-run `db:deploy` or, when the target state is already reached, record it with
+`npx prisma migrate resolve --applied 1_indexes`.
+
+Never use `db push` on that database: it would leave the migration history
+behind the real schema.
 
 Prisma 7 specifics: `prisma.config.ts` reads `DATABASE_URL` (via `dotenv`) and
 `src/lib/db.ts` connects through `@prisma/adapter-pg`. The generated client is
 written to `src/generated/prisma` (gitignored) by `prisma generate`, which runs
-on `postinstall`, before `build`, and after `db:push`. Never run
-`npx prisma@latest` against this schema: a future major CLI rejects the current
-configuration. The pinned `npm run db:push` always uses the project version.
+on `postinstall` and before `build`/`typecheck`. Never run `npx prisma@latest`
+against this schema: a future major CLI rejects the current configuration. The
+pinned `npm run db:deploy` always uses the project version.
 
-There are no migration files, so `prisma migrate deploy` would do nothing. Once
-the schema evolves in production, switch to `prisma migrate` and commit the
-`prisma/migrations` folder.
+`db push` is no longer part of the workflow: it cannot express the history the
+production database needs and can drop data. For a disposable local database,
+`npm run db:migrate` (which uses `prisma migrate dev`) is the supported command
+and also writes new migration files.
+
+Migration files are applied by CI from an empty database before every merge, so
+the committed history is proven to build the schema on its own.
 
 3. Optionally seed nothing: the app creates users on first GitHub sign-in.
+
+## 8bis. Observability and scheduled maintenance
+
+| Piece | Behaviour |
+| --- | --- |
+| `GET /api/health` | Pings PostgreSQL, returns `{ status: "ok" }` (200) or `{ status: "degraded" }` (503). `noindex`, no cache, no detail, not rate limited, so a probe cannot lock itself out |
+| Logs | `src/lib/logger.ts` writes one JSON object per line, masks token/secret/authorization/cookie keys and GitHub token patterns |
+| Sentry | Optional: only active when `SENTRY_DSN` is set; the payload is scrubbed with the logger rules; every failure is swallowed |
+| Error boundaries | `src/app/error.tsx`, `src/app/dashboard/error.tsx`, `src/app/global-error.tsx`: localized, retry button, Vercel `digest` only, never a stack trace |
+| Cron | `vercel.json` calls `/api/cron/cleanup` daily at 03:00 UTC with `Authorization: Bearer $CRON_SECRET`; it deletes expired sessions and `ProfileAudit`/`RepoAudit` rows older than 90 days |
+
+Test the cron by hand with the production secret:
+
+```bash
+curl -i -H "Authorization: Bearer $CRON_SECRET" https://<votre-domaine>/api/cron/cleanup
+```
+
+## 8ter. Content Security Policy
+
+Application pages do **not** use a static header. `src/middleware.ts` builds a
+policy per request with a fresh base64 nonce (`src/lib/csp.ts`):
+
+```
+default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self';
+form-action 'self' https://github.com;
+script-src 'self' 'nonce-<fresh>' 'strict-dynamic'; style-src 'self' 'unsafe-inline';
+img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self';
+media-src 'self' https:; frame-src 'self'; upgrade-insecure-requests
+```
+
+The nonce is written to the request headers (`x-nonce` + the policy), which is
+how Next.js attaches it to its own inline bootstrap scripts; server-rendered
+JSON-LD reads `x-nonce` through `JsonLd`. Development keeps **no** policy, as
+before, so React tooling and HMR are not restricted.
+
+Rollout:
+
+1. Deploy with `CSP_REPORT_ONLY=true` (and optionally `CSP_REPORT_URI`) and watch
+   the collector or the browser console on `/`, `/docs`, `/dashboard` and a
+   theme page.
+2. Remove the variable to enforce. Nothing in the app needs `'unsafe-inline'`
+   scripts or `'unsafe-eval'` in production; a warning there is a real bug.
+
+`style-src 'unsafe-inline'` is deliberate: the theme preview renders the
+generated Pages document in a `srcdoc` iframe, which inherits this policy and
+styles itself with an inline `<style>` block.
+
+Theme sites are a separate document and carry their own policy, first in
+`<head>`: `default-src 'none'; style-src 'unsafe-inline'; img-src data: https:;
+font-src data:; base-uri 'none'; form-action 'none'`. The preview iframe is
+`sandbox=""` with `referrerpolicy="no-referrer"`: no scripts, no forms, no
+same-origin access. Banner URLs must be https without credentials, and theme
+text carrying `<script>` or `javascript:` is rejected at import.
 
 ## 9. SEO and routing after the switch
 
@@ -239,7 +328,34 @@ Then manually verify:
 - [ ] Vercel build logs show no Prisma or environment errors;
 - [ ] Vercel Functions logs show no `DATABASE_URL`/`TOKEN_ENCRYPTION_KEY` errors.
 
-## 11. What still requires manual action
+## 11. Tests and the Playwright suite
+
+The unit suite is split into a `node` project (domain, server actions, route
+handlers) and a `jsdom` project (React components). Coverage is enforced at 75 %
+of lines for `src/lib/**`:
+
+```bash
+npm test          # both projects
+npm run coverage  # same, with the coverage gate
+```
+
+`npm run test:e2e` and `npm run test:a11y` run Playwright against
+`next build && next start`, with a seeded user and session and a local GitHub
+stub. They are not a deployment check; they need:
+
+| Requirement | Detail |
+| --- | --- |
+| `DATABASE_URL` exported | The setup writes a user, a GitHub connection and a session, then deletes them on the next run |
+| Migrations applied | `npm run db:deploy` against that database |
+| `TOKEN_ENCRYPTION_KEY` exported | The seeded GitHub token is encrypted with the app's own helper |
+| Chromium | `npx playwright install chromium` once per machine |
+
+`GITHUB_API_BASE_URL` and `E2E_STUB=1` are set **by `playwright.config.ts`** for
+the test server only. Never put them in the deployment environment: they redirect
+GitHub REST calls (and the access token) to the stub, and `npm run deploy:check`
+rejects them.
+
+## 12. What still requires manual action
 
 These cannot be done from this workspace:
 
