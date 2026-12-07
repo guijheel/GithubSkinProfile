@@ -198,7 +198,7 @@ Points essentiels :
 - `SkinVersion` contrainte `[skinId, version]`.
 - Likes et notes uniques par `[ressourceId, userId]`.
 - Suppressions en cascade sauf `Deployment.skinId` → `SetNull`.
-- **Aucun dossier `prisma/migrations`** : `npm run db:push`.
+- **Migrations versionnées** dans `prisma/migrations` : `npm run db:migrate` en développement, `npm run db:deploy` en production.
 
 ---
 
@@ -403,7 +403,7 @@ Optionnelles : `GITHUB_OAUTH_SCOPES`, `ZAI_API_KEY`, `ZAI_API_BASE`, `ZAI_MODEL`
 ```bash
 npm install
 cp .env.example .env
-npm run db:push
+npm run db:deploy
 npm run dev
 npm run typecheck
 npm test
@@ -418,7 +418,7 @@ npm run db:studio
 
 - Vercel, preset Next.js, `npm ci`, `npm run build`, Node 22, branche `main`.
 - Aucun `vercel.json`, aucun Dockerfile, aucun workflow CI.
-- Aucune migration versionnée : `db push` en production.
+- Schéma appliqué par `npm run db:deploy` (migrations versionnées), jamais par `db push`.
 - OAuth callback : `https://<domaine>/api/auth/github/callback`.
 - `APP_URL` aligné sur l’hôte canonique ; sitemap et robots prérendus au build.
 - Runtime Node obligatoire.
@@ -454,7 +454,7 @@ Détail : [`project/12-configuration-and-deployment.md`](project/12-configuratio
 - Écrasement d’une ressource sans contrôle de propriété.
 - Traduction par concaténation.
 - Modification du client Prisma généré.
-- Ajout d’une migration sans décision explicite (le projet utilise `db push`).
+- Modification du schéma sans migration versionnée commitée.
 - Toute affirmation de succès sans `typecheck`/tests pertinents.
 
 ### Definition of done
@@ -475,7 +475,7 @@ npm run build        # si route/config modifiée
 | Nombre de thèmes | 101 dans `BUILTIN_THEMES`, dont 50 thèmes 3D ; la landing affiche le compteur dynamique |
 | SDK GitHub | `fetch` natif, pas `@octokit/rest` |
 | Pages GitHub | seule la démo `site/` d’un thème est exportable ; la plateforme n’est pas statique |
-| Migrations | aucun dossier `prisma/migrations` ; `db push` |
+| Migrations | `prisma/migrations` (`0_init`, `1_indexes`) ; `db:deploy` |
 | i18n | 9 langues, mais pages publiques et messages d’action en anglais |
 | Rôles | aucun modèle de rôle ni admin |
 | Paiement | aucun |
@@ -510,7 +510,7 @@ npm run build        # si route/config modifiée
 
 ## 17. Prompt de reprise pour un agent
 
-> Tu travailles sur **GitSkin / GitHub Skin Studio**, application Next.js 15 + React 19 + TypeScript strict + Prisma 7/PostgreSQL. Lis d’abord `docs/MASTER_PROMPT_GLOBAL.md`, puis les documents `docs/project/` correspondant à ta tâche. Respecte la séparation **Skin (contenu) / Theme (présentation)** : `renderReadme(SkinConfig)` produit le README, `ThemeDocument` ne contient que la présentation, et `applyThemeToSkinConfig()` ne doit jamais écraser les textes, sections, widgets ou réseaux. Toute entrée externe passe par Zod. Toute action privée appelle `requireUser()` et vérifie la propriété. Les mutations utilisent `revalidatePath()`. Les jetons GitHub restent chiffrés côté serveur et ne doivent jamais atteindre le client. Les textes d’interface passent par i18next dans les 9 catalogues. Les styles utilisent Tailwind, les tokens et les primitives existantes. Ne modifie pas `src/generated/prisma`. N’ajoute pas de migration sans décision explicite : le projet utilise `npm run db:push`. Vérifie avec `npm run typecheck`, `npm test`, et `npm run build` si une route ou la configuration change.
+> Tu travailles sur **GitSkin / GitHub Skin Studio**, application Next.js 15 + React 19 + TypeScript strict + Prisma 7/PostgreSQL. Lis d’abord `docs/MASTER_PROMPT_GLOBAL.md`, puis les documents `docs/project/` correspondant à ta tâche. Respecte la séparation **Skin (contenu) / Theme (présentation)** : `renderReadme(SkinConfig)` produit le README, `ThemeDocument` ne contient que la présentation, et `applyThemeToSkinConfig()` ne doit jamais écraser les textes, sections, widgets ou réseaux. Toute entrée externe passe par Zod. Toute action privée appelle `requireUser()` et vérifie la propriété. Les mutations utilisent `revalidatePath()`. Les jetons GitHub restent chiffrés côté serveur et ne doivent jamais atteindre le client. Les textes d’interface passent par i18next dans les 9 catalogues. Les styles utilisent Tailwind, les tokens et les primitives existantes. Ne modifie pas `src/generated/prisma`. Toute évolution du schéma passe par une migration versionnée (`npm run db:migrate`) commitée avec le schéma. Vérifie avec `npm run typecheck`, `npm test`, et `npm run build` si une route ou la configuration change.
 
 ---
 

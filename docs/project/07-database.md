@@ -6,7 +6,7 @@
 - **ORM** : Prisma 7.10.1, client généré dans `src/generated/prisma`.
 - **Connexion runtime** : `@prisma/adapter-pg` avec `DATABASE_URL` (`src/lib/db.ts`).
 - **Connexion CLI** : `prisma.config.ts`, qui lit `DATABASE_URL` via `dotenv`.
-- **Migrations** : aucun dossier `prisma/migrations`. Le schéma est synchronisé par `npm run db:push` (`prisma db push && prisma generate`).
+- **Migrations** : `prisma/migrations` (`0_init` baseline, `1_indexes`). Développement : `npm run db:migrate` ; production et CI : `npm run db:deploy`.
 - **Identifiants** : `cuid()` pour toutes les clés primaires.
 - **14 modèles** : `User`, `GitHubConnection`, `Session`, `Skin`, `SkinVersion`, `Deployment`, `Theme`, `ThemeVersion`, `ThemeLike`, `ThemeRating`, `SkinLike`, `ProfileAudit`, `RepoAudit`, `ProfileSnapshot`.
 

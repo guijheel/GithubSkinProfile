@@ -79,6 +79,38 @@ if (!databaseUrl) {
   }
 }
 
+/* ------------------------------ migrations ------------------------------ */
+// The schema is only reproducible if the migration history is committed, and
+// `db push` cannot provide that history. The files themselves are checked here
+// because `migrate status` needs a reachable database.
+const migrationsDir = "prisma/migrations";
+let migrations = [];
+try {
+  migrations = fs
+    .readdirSync(migrationsDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+} catch {
+  migrations = [];
+}
+if (migrations.length === 0) {
+  add("error", `${migrationsDir} is missing or empty: an empty database cannot be built.`);
+} else {
+  add(
+    "info",
+    `Migrations: ${migrations.join(", ")}. Apply them with npm run db:deploy; verify with npx prisma migrate status.`,
+  );
+  try {
+    const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+    if (pkg.scripts && pkg.scripts["db:push"]) {
+      add("warn", "package.json still exposes db:push; production schema changes must use npm run db:deploy.");
+    }
+  } catch {
+    add("warn", "package.json could not be read; unable to confirm the migration commands.");
+  }
+}
+
 /* ------------------------------- secrets -------------------------------- */
 const authSecret = value("AUTH_SECRET");
 if (!authSecret) add("error", "AUTH_SECRET is missing (`openssl rand -base64 32`).");

@@ -122,7 +122,7 @@ Flux maison, sans Auth.js :
 - PostgreSQL uniquement (`provider = "postgresql"`).
 - Prisma 7 : l’URL CLI vit dans `prisma.config.ts`, le runtime passe par `PrismaPg`.
 - Client généré dans `src/generated/prisma` (non versionné).
-- Aucun dossier `prisma/migrations` : le schéma est créé par `prisma db push`.
+- Migrations versionnées dans `prisma/migrations` ; une base vierge est construite par `npm run db:deploy`.
 - 14 modèles, détaillés dans `07-database.md`.
 
 ## API et services externes
@@ -167,7 +167,7 @@ Aucun stockage objet (S3, R2, Blob). Les données persistantes sont :
 | Tests | `npm test` | `vitest run`, environnement Node |
 | i18n | `npm run i18n:check` | contrôle des catalogues |
 | Déploiement | `npm run deploy:check` | préflight Vercel |
-| Base | `npm run db:push`, `npm run db:studio` | synchronisation du schéma, exploration |
+| Base | `npm run db:migrate`, `npm run db:deploy`, `npm run db:studio` | migrations, application du schéma, exploration |
 
 ## Comment les technologies collaborent
 

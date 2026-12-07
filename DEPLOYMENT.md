@@ -17,7 +17,7 @@ name.
 | Output | `.next` (Next.js default; no custom output directory) |
 | Vercel config | `vercel.json` pins the framework preset to `nextjs` |
 | Repository | `github.com/guijheel/GithubSkinProfile`, branch `main` |
-| Database | PostgreSQL through Prisma 7 (`PrismaPg` adapter); no `prisma/migrations` directory yet |
+| Database | PostgreSQL through Prisma 7 (`PrismaPg` adapter); schema versioned in `prisma/migrations` |
 | Auth | GitHub OAuth (PKCE + state), session cookie, Node runtime |
 | Public URL source | `APP_URL` drives `metadataBase`, canonical URLs, sitemap, robots and the OAuth callback |
 | Middleware | redirects `/dashboard/*` to `/login` when no session cookie exists |
@@ -36,8 +36,9 @@ actions, so it must **not** be deployed to the Edge runtime.
    string are required.
 4. **OAuth scope.** The local `GITHUB_OAUTH_SCOPES` does not include `user`;
    profile bio updates would be rejected. Use `user user:email public_repo`.
-5. **Schema creation.** There are no migrations: the production schema must be
-   created once with `npm run db:push` against the production database.
+5. **Schema creation.** Apply the versioned migrations with
+   `npm run db:deploy` against the production database (§8). A database created
+   with the old `db push` workflow must be baselined once first.
 6. **In-memory rate limiter.** Limits are per warm serverless instance, not
    global. Acceptable for launch; use Upstash/Redis later if strict limits matter.
 
@@ -176,22 +177,53 @@ Vercel Domains panel and with `curl -I https://<votre-domaine>`.
 
 1. Create the managed PostgreSQL database and copy the **pooled** connection
    string into `DATABASE_URL` for Production and Preview.
-2. From your machine, with the production `DATABASE_URL` exported:
+2. Apply the committed migrations, from your machine, with the production
+   `DATABASE_URL` exported:
 
 ```bash
-npm run db:push
+npm run db:deploy   # prisma migrate deploy: applies prisma/migrations/*
 ```
+
+### Empty database
+
+`npm run db:deploy` creates the whole schema from `prisma/migrations`:
+`0_init` (baseline generated from the schema) and `1_indexes`.
+
+### Database that already exists (`db push` era)
+
+Those databases contain the tables but no `_prisma_migrations` history, so
+`migrate deploy` would try to recreate them. Record the baseline as already
+applied, **once**, then let Prisma run the remaining migrations:
+
+```bash
+npx prisma migrate resolve --applied 0_init
+npm run db:deploy        # applies 1_indexes
+npx prisma migrate status
+```
+
+`1_indexes` drops the old single-column `isPublic` indexes and creates the
+composite ones; it is safe on a database created by `db push`. If the schema
+drifted in a way that makes it fail, fix the database by hand and then either
+re-run `db:deploy` or, when the target state is already reached, record it with
+`npx prisma migrate resolve --applied 1_indexes`.
+
+Never use `db push` on that database: it would leave the migration history
+behind the real schema.
 
 Prisma 7 specifics: `prisma.config.ts` reads `DATABASE_URL` (via `dotenv`) and
 `src/lib/db.ts` connects through `@prisma/adapter-pg`. The generated client is
 written to `src/generated/prisma` (gitignored) by `prisma generate`, which runs
-on `postinstall`, before `build`, and after `db:push`. Never run
-`npx prisma@latest` against this schema: a future major CLI rejects the current
-configuration. The pinned `npm run db:push` always uses the project version.
+on `postinstall` and before `build`/`typecheck`. Never run `npx prisma@latest`
+against this schema: a future major CLI rejects the current configuration. The
+pinned `npm run db:deploy` always uses the project version.
 
-There are no migration files, so `prisma migrate deploy` would do nothing. Once
-the schema evolves in production, switch to `prisma migrate` and commit the
-`prisma/migrations` folder.
+`db push` is no longer part of the workflow: it cannot express the history the
+production database needs and can drop data. For a disposable local database,
+`npm run db:migrate` (which uses `prisma migrate dev`) is the supported command
+and also writes new migration files.
+
+Migration files are applied by CI from an empty database before every merge, so
+the committed history is proven to build the schema on its own.
 
 3. Optionally seed nothing: the app creates users on first GitHub sign-in.
 

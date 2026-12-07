@@ -127,7 +127,7 @@ ZAI_MODEL="glm-4.6"
 ### 5. Create the schema and run
 
 ```bash
-npm run db:push
+npm run db:deploy   # applies the versioned migrations in prisma/migrations
 npm run dev
 ```
 
@@ -227,8 +227,9 @@ Short version:
 1. Commit and push `main`; Vercel only deploys pushed commits.
 2. Set all environment variables in the hosting dashboard, starting with
    `APP_URL=https://your-domain.com`.
-3. Run `npm run db:push` against the production database (there are no
-   migration files yet).
+3. Run `npm run db:deploy` against the production database. The schema is
+   versioned in `prisma/migrations`; a database created by an older release
+   (with `db push`) must be baselined once — see `DEPLOYMENT.md` §8.
 4. Set the GitHub OAuth callback URL to
    `https://your-domain.com/api/auth/github/callback` and keep `APP_URL` equal to
    the canonical host.

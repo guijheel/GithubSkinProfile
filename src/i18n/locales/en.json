@@ -166,7 +166,7 @@
     "title": "Sign in to GitSkin",
     "subtitle": "Connect your GitHub account to fetch your profile, design skins and publish your README.",
     "setupRequired": "Setup required",
-    "missingEnv": "Missing environment variables: {{vars}}. Add them to .env, then run npm run db:push.",
+    "missingEnv": "Missing environment variables: {{vars}}. Add them to .env, then run npm run db:deploy.",
     "continueWithGithub": "Continue with GitHub",
     "passwordNote": "We never see or store your GitHub password.",
     "scopesNote": "Scopes: read:user, user:email, public_repo only.",

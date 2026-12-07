@@ -166,7 +166,7 @@
     "title": "Accedi a GitSkin",
     "subtitle": "Collega il tuo account GitHub per recuperare il profilo, creare skin e pubblicare il README.",
     "setupRequired": "Configurazione necessaria",
-    "missingEnv": "Variabili d’ambiente mancanti: {{vars}}. Aggiungile a .env e avvia npm run db:push.",
+    "missingEnv": "Variabili d’ambiente mancanti: {{vars}}. Aggiungile a .env e avvia npm run db:deploy.",
     "continueWithGithub": "Continua con GitHub",
     "passwordNote": "Non vediamo né salviamo mai la tua password GitHub.",
     "scopesNote": "Permessi: solo read:user, user:email e public_repo.",

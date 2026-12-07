@@ -19,7 +19,8 @@
     "i18n:check": "node scripts/check-i18n.mjs",
     "deploy:check": "node scripts/check-deploy.mjs",
     "postinstall": "prisma generate",
-    "db:push": "prisma db push && prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio"
   },
   "dependencies": {

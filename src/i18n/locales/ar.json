@@ -170,7 +170,7 @@
     "title": "تسجيل الدخول إلى GitSkin",
     "subtitle": "اربط حساب GitHub لجلب ملفك وتصميم المظاهر ونشر README.",
     "setupRequired": "يلزم الإعداد",
-    "missingEnv": "متغيرات بيئة مفقودة: {{vars}}. أضفها إلى .env ثم شغّل npm run db:push.",
+    "missingEnv": "متغيرات بيئة مفقودة: {{vars}}. أضفها إلى .env ثم شغّل npm run db:deploy.",
     "continueWithGithub": "المتابعة باستخدام GitHub",
     "passwordNote": "لا نرى كلمة مرور GitHub ولا نخزّنها أبدًا.",
     "scopesNote": "الأذونات: read:user وuser:email وpublic_repo فقط.",

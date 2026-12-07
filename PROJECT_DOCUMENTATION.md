@@ -143,7 +143,8 @@ résolues dans `package-lock.json`.
 | `npm run i18n:check` | Couverture des traductions | `node scripts/check-i18n.mjs` |
 | `npm run deploy:check` | Contrôle de pré-déploiement | `node scripts/check-deploy.mjs` |
 | `npm run postinstall` | Génération du client Prisma | `prisma generate` |
-| `npm run db:push` | Application du schéma | `prisma db push && prisma generate` |
+| `npm run db:migrate` | Migration de développement | `prisma migrate dev` |
+| `npm run db:deploy` | Application des migrations | `prisma migrate deploy` |
 | `npm run db:studio` | Explorateur de base | `prisma studio` |
 
 Détail complet : [SECTION 18](#section-18--scripts-et-commandes).
@@ -169,7 +170,7 @@ serveur Node 22 (ou runtime serverless compatible Next.js) ; GitHub comme platef
 | Dépôt Git avec 236 fichiers suivis, 4 commits (main) | CONFIRMÉ |
 | `src/generated/prisma/` présent localement mais **ignoré par Git** (généré) | CONFIRMÉ |
 | Tests : `npm test` → **22 fichiers, 134 tests, tous réussis** (exécuté le 2026-12-07) | CONFIRMÉ |
-| Aucun dossier de migrations Prisma (`prisma/` ne contient que `schema.prisma`) → schéma appliqué par `db:push` | CONFIRMÉ |
+| Migrations Prisma versionnées (`prisma/migrations/0_init` baseline + `1_indexes`) → schéma appliqué par `db:deploy` | CONFIRMÉ |
 | Aucun Dockerfile, `docker-compose*`, `.github/workflows` → pas de CI/CD versionnée | CONFIRMÉ |
 | `vercel.json` minimal (`framework: "nextjs"`) | CONFIRMÉ |
 | Documentation racine abondante (`README.md`, `ARCHITECTURE.md`, `DEPLOYMENT.md`, `THEME_FORMAT.md`, `I18N.md`, `PROFILE_AUDIT.md`, `PROJECT_HEALTH.md`) + `docs/project/*` (13 fichiers) + `audit/*` (11 rapports) | CONFIRMÉ |
@@ -200,7 +201,7 @@ endpoint compatible OpenAI (Z.ai par défaut), activé seulement si `ZAI_API_KEY
 | Tailwind CSS | 3.4.19 | UI / Design System | Classes utilitaires, palette custom, animations keyframes | [tailwind.config.ts](tailwind.config.ts), [src/app/globals.css](src/app/globals.css) | postcss, autoprefixer |
 | PostCSS | 8.5.6 | Outil de build CSS | Pipeline Tailwind | [postcss.config.mjs](postcss.config.mjs) | autoprefixer |
 | Autoprefixer | 10.4.21 | Outil de build CSS | Préfixes navigateurs | [postcss.config.mjs](postcss.config.mjs) | — |
-| Prisma CLI | 7.10.1 | ORM / Base de données | `generate`, `db push`, `studio` | [prisma/schema.prisma](prisma/schema.prisma), [prisma.config.ts](prisma.config.ts) | — |
+| Prisma CLI | 7.10.1 | ORM / Base de données | `generate`, `migrate`, `studio` | [prisma/schema.prisma](prisma/schema.prisma), [prisma.config.ts](prisma.config.ts) | — |
 | `@prisma/client` | 7.10.1 | ORM | Client généré dans `src/generated/prisma` | [src/lib/db.ts](src/lib/db.ts) | — |
 | `@prisma/adapter-pg` | 7.10.1 | Driver PostgreSQL | Adaptateur de connexion (`PrismaPg`) | [src/lib/db.ts](src/lib/db.ts) | pg |
 | `pg` | 8.23.1 | Base de données | Driver PostgreSQL sous-jacent | [src/lib/db.ts](src/lib/db.ts) | — |
@@ -1554,7 +1555,7 @@ Toutes les actions appellent `revalidatePath` sur les pages concernées et conve
 | Connexion runtime | `PrismaPg({ connectionString: env.databaseUrl })` dans [src/lib/db.ts](src/lib/db.ts) |
 | Singleton | Mis en cache sur `globalThis` hors production pour éviter la multiplication des connexions en HMR |
 | Journalisation | `["error","warn"]` en développement, `["error"]` sinon |
-| Migrations | **Aucun dossier `prisma/migrations`** → schéma appliqué par `prisma db push` |
+| Migrations | `prisma/migrations` (`0_init`, `1_indexes`) → `prisma migrate deploy` (`npm run db:deploy`) |
 | Seeds | NON TROUVÉ (aucun `prisma/seed.ts`, aucune commande `db seed`) |
 | Triggers / fonctions SQL / vues / RLS | NON TROUVÉ (toute la logique est applicative) |
 
@@ -2412,7 +2413,8 @@ Ce résultat atteste uniquement du passage de ces tests unitaires Node. Aucun te
 | `npm test` | Tests unitaires | `vitest run` (une passe) | [vitest.config.ts](vitest.config.ts) | — | Dev/CI |
 | `npm run i18n:check` | Vérifie les traductions | Compare les catalogues à `en`, valide l'interpolation, les doublons, les clés inutilisées ; écrit `i18n-report.json` ; sort en erreur si clés manquantes (sauf `--allow-missing`) | [scripts/check-i18n.mjs](scripts/check-i18n.mjs) | — | Dev/CI |
 | `npm run deploy:check` | Contrôle de pré-déploiement | Valide `APP_URL` (https, origine seule, pas localhost), `DATABASE_URL` (PostgreSQL, pas localhost, sslmode, port poolé), `AUTH_SECRET`, `TOKEN_ENCRYPTION_KEY` (32 octets), `GITHUB_CLIENT_*`, scopes, variables `NEXT_PUBLIC_*` suspectes, URLs de footer, propreté du working tree ; ne déploie rien | [scripts/check-deploy.mjs](scripts/check-deploy.mjs) | `.env` chargé si présent | Dev/CI |
-| `npm run db:push` | Applique le schéma | `prisma db push && prisma generate` | [prisma/schema.prisma](prisma/schema.prisma) | `DATABASE_URL` valide | Dev/Prod initial |
+| `npm run db:migrate` | Crée une migration | `prisma migrate dev` | [prisma/schema.prisma](prisma/schema.prisma) | `DATABASE_URL` valide | Dev |
+| `npm run db:deploy` | Applique les migrations | `prisma migrate deploy` | [prisma/migrations](prisma/migrations) | `DATABASE_URL` valide | Dev/Prod/CI |
 | `npm run db:studio` | Explore la base | `prisma studio` | schéma Prisma | `DATABASE_URL` | Dev |
 
 ### Scripts ESM (`scripts/`)
@@ -2426,14 +2428,14 @@ Ce résultat atteste uniquement du passage de ces tests unitaires Node. Aucun te
 
 | Commande | Statut |
 | --- | --- |
-| `npm run lint` | NON TROUVÉ |
-| `npm run format` | NON TROUVÉ |
-| `npm run db:migrate` / `db:deploy` | NON TROUVÉ (pas de migrations) |
+| `npm run lint` | EXISTE (ajouté en M1) |
+| `npm run format` | EXISTE (ajouté en M1) |
+| `npm run db:migrate` / `db:deploy` | EXISTE (ajouté en M2) |
 | `npm run db:seed` | NON TROUVÉ |
 | `npm run e2e` / `test:e2e` | NON TROUVÉ |
 | `npm run coverage` | NON TROUVÉ |
 | Scripts PowerShell / Python / shell | NON TROUVÉ |
-| CI/CD (workflow) | NON TROUVÉ |
+| CI/CD (workflow) | EXISTE (`.github/workflows/ci.yml`, ajouté en M1/M2) |
 
 ---
 
@@ -2636,7 +2638,7 @@ cp .env.example .env
 ### 6. Initialisation de la base
 
 ```bash
-npm run db:push       # crée/aligne le schéma (aucune migration versionnée)
+npm run db:deploy     # applique les migrations versionnées (base vierge)
 # optionnel : npm run db:studio
 ```
 
@@ -2668,7 +2670,7 @@ npm run start         # serveur de production local
 1. Commit + push sur `main` (Vercel ne déploie que des commits poussés).
 2. Créer l'OAuth App GitHub avec callback `https://<domaine>/api/auth/github/callback`.
 3. Renseigner les variables dans le tableau de bord d'hébergement (`APP_URL` = origine canonique, sans slash final).
-4. Exécuter `npm run db:push` contre la base de production.
+4. Exécuter `npm run db:deploy` contre la base de production (baseliner une base existante avec `npx prisma migrate resolve --applied 0_init`).
 5. `npm run deploy:check` avant le déploiement (validation uniquement).
 6. Redéployer après tout changement de `APP_URL` (sitemap et robots sont prérendus).
 
@@ -2694,7 +2696,7 @@ Détail complet : [DEPLOYMENT.md](DEPLOYMENT.md).
 
 | Tâche | Procédure |
 | --- | --- |
-| Changer le schéma | Éditer `prisma/schema.prisma` puis `npm run db:push` |
+| Changer le schéma | Éditer `prisma/schema.prisma`, créer la migration (`npm run db:migrate`) puis l'appliquer (`npm run db:deploy`) |
 | Ajouter une langue | Entrée dans `LOCALES` + fichier `src/i18n/locales/<code>.json` + `resources.ts` + vérifier `npm run i18n:check` |
 | Ajouter un thème intégré | Seed dans `CORE_BUILTIN_THEMES` ou `THREE_D_THEME_SEEDS` (tests `builtin.test.ts` à passer) |
 | Ajouter un widget | Étendre `widgetsSchema` (Zod), `WIDGET_CATALOG`, le renderer, et `widgetIdSchema` de `setWidgetEnabled` |
@@ -2788,11 +2790,11 @@ Via le navigateur : landing publique, connexion GitHub, dashboard 18 routes, éd
 
 ### Comment est-il déployé ?
 
-Cible déclarée : **Vercel** (Next.js) + **PostgreSQL managé**, avec GitHub OAuth configuré sur le domaine canonique. Aucun Dockerfile, aucune CI, aucun environnement de staging versionné. La validation pré-déploiement est un script manuel (`npm run deploy:check`), et le schéma est appliqué par `npm run db:push` (pas de migrations).
+Cible déclarée : **Vercel** (Next.js) + **PostgreSQL managé**, avec GitHub OAuth configuré sur le domaine canonique. Aucun Dockerfile, aucune CI, aucun environnement de staging versionné. La validation pré-déploiement est un script manuel (`npm run deploy:check`), et le schéma est appliqué par `npm run db:deploy` (migrations versionnées).
 
 ### Comment le maintenir ?
 
-- Faire évoluer le schéma avec `db:push` (et adopter des migrations si l'historique devient nécessaire).
+- Faire évoluer le schéma avec une migration versionnée (`npm run db:migrate`), appliquée par `npm run db:deploy`.
 - Lancer `npm test`, `npm run typecheck`, `npm run i18n:check`, `npm run deploy:check` avant livraison.
 - Respecter les frontières de modules (domaine pur sans React/Prisma).
 - Remplacer le rate limiter mémoire par un store partagé avant tout déploiement multi-instance.
@@ -2817,7 +2819,7 @@ Cible déclarée : **Vercel** (Next.js) + **PostgreSQL managé**, avec GitHub OA
 | 8 | `formatDate`/`timeAgo` (`src/lib/utils.ts`) sont codés en `en-US`/`en` et utilisés sur des pages traduites | `deployments`, `integration`, `theme/[slug]`, `version-row`, `theme-library-card` | Dates non localisées malgré i18n | CONFIRMÉ |
 | 9 | Aucun ESLint/Prettier alors que des commentaires `eslint-disable-next-line` existent | `src/app/dashboard/page.tsx`, `github-preview.tsx`, etc. | Lint non reproductible | CONFIRMÉ |
 | 10 | Aucun `error.tsx` / `global-error.tsx` | `src/app/**` | Pas de frontière d'erreur applicative personnalisée | CONFIRMÉ |
-| 11 | Aucune migration Prisma versionnée | `prisma/` ne contient que `schema.prisma` | Évolution de schéma destructive possible via `db push` | CONFIRMÉ |
+| 11 | Aucune migration Prisma versionnée | `prisma/` ne contenait que `schema.prisma` | Évolution de schéma destructive possible via `db push` | CORRIGÉ en M2 (`prisma/migrations/0_init`, `1_indexes`) |
 | 12 | `ARCHITECTURE.md` décrit une architecture **cible** (frontend statique + API) alors que le code est un monolithe Next.js | `ARCHITECTURE.md` § Target / Current status | Risque de confusion pour un nouveau développeur | CONFIRMÉ (le document le précise lui-même) |
 | 13 | Rate limiting en mémoire (Map) | `src/lib/rate-limit.ts` | Inefficace en multi-instance/serverless froid | CONFIRMÉ (documenté comme limite) |
 | 14 | Le middleware ne vérifie que le **format** du cookie | `src/middleware.ts` | Un cookie forgé au bon format atteint le layout (rejeté ensuite) | CONFIRMÉ |

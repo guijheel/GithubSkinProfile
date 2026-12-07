@@ -185,7 +185,7 @@ Toute nouvelle interaction doit conserver ces attributs.
 ## 15. Base de données
 
 - Utiliser le client `db` de `src/lib/db.ts`.
-- Toute nouvelle table doit être ajoutée à `prisma/schema.prisma` puis appliquée par `npm run db:push`.
+- Toute évolution du schéma doit être ajoutée à `prisma/schema.prisma` puis accompagnée d’une migration versionnée (`npm run db:migrate`), commitée avec le schéma.
 - Ajouter les index nécessaires aux recherches par `userId`, `slug`, `isPublic` ou date.
 - Utiliser `onDelete: Cascade` pour les données possédées, `SetNull` pour les références historiques.
 - Ne pas exposer le client Prisma aux composants clients.
