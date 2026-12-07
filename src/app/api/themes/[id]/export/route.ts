@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/session";
 import { getBuiltinTheme } from "@/lib/themes/builtin";
 import { buildThemeZip } from "@/lib/themes/io";
 import { parseThemeDocument, THEME_SCHEMA_VERSION } from "@/lib/themes/schema";
+import { toDesignTokens } from "@/lib/themes/tokens";
 import { rateLimit } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/request-ip";
 
@@ -28,7 +29,9 @@ export async function GET(
   }
 
   const { id } = await context.params;
-  const format = request.nextUrl.searchParams.get("format") === "zip" ? "zip" : "json";
+  const requestedFormat = request.nextUrl.searchParams.get("format");
+  const format =
+    requestedFormat === "zip" ? "zip" : requestedFormat === "tokens" ? "tokens" : "json";
 
   let source: { document: unknown; name: string; description: string; author: string; filename: string } | null =
     null;
@@ -114,6 +117,18 @@ export async function GET(
     await db.theme
       .update({ where: { id: themeRowId }, data: { downloads: { increment: 1 } } })
       .catch(() => undefined);
+  }
+
+  if (format === "tokens") {
+    // Versioned design tokens: a stable contract for external tools, unlike the
+    // theme document whose format can evolve.
+    return new NextResponse(JSON.stringify(toDesignTokens(parsed.theme), null, 2), {
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Content-Disposition": `attachment; filename="${filename}-tokens.json"`,
+        "Cache-Control": "private, no-store",
+      },
+    });
   }
 
   return new NextResponse(JSON.stringify(document, null, 2), {
